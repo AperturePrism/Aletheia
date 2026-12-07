@@ -15,7 +15,7 @@
     "不要就地改数字 —— 价目表的版本号本身就是结论的一部分（M9 §2 可复现性清单）。"
   ],
   "currency": "CNY",
-  "source": "https://open.bigmodel.cn/pricing（GLM-5.2）｜ https://api-docs.deepseek.com/quick_start/pricing（deepseek-flash）｜ https://platform.sensenova.cn/docs 计费页（sensenova-6.8-flash-lite）",
+  "source": "https://open.bigmodel.cn/pricing（GLM-5.2 / 5.3 / 5.4 / 5.3-Flash / 5.3-FlashX）｜ https://api-docs.deepseek.com/quick_start/pricing（deepseek-flash / deepseek-v4.1-flash）｜ https://platform.sensenova.cn/docs 计费页（sensenova-6.8-flash-lite）｜ https://bailian.console.aliyun.com/cn-beijing?tab=model（qwen3.8-flash）｜ https://mimo.mi.com/docs/en-US/price/pay-as-you-go（mimo-v2.6-flash）",
   "version": "2026-12-07",
   "prices": {
     "glm-5.2": {
@@ -32,6 +32,36 @@
       "prompt_per_mtok": 15.0,
       "completion_per_mtok": 90.0,
       "note": "商汤官方价：输入 ¥15 / 输出 ¥90（2026-08-11 Preview 发布价）。全球版 token.sensenova.ai 公测期免费，此处按中国区公开标价计。"
+    },
+    "glm-5.3": {
+      "prompt_per_mtok": 8.0,
+      "completion_per_mtok": 28.0,
+      "note": "智谱 BigModel 官方价：输入未缓存 ¥8 / 缓存命中 ¥2 / 输出 ¥28（GLM-5.4 与之同价）。"
+    },
+    "deepseek-v4.1-flash": {
+      "prompt_per_mtok": 2.0,
+      "completion_per_mtok": 8.0,
+      "note": "DeepSeek 官方价（DeepSeek-V4.1-Flash）**高峰档**：输入未命中 ¥2 / 缓存命中 ¥0.04 / 输出 ¥8；非高峰为一半（¥1 / ¥0.02 / ¥4）。"
+    },
+    "qwen3.8-flash": {
+      "prompt_per_mtok": 0.8,
+      "completion_per_mtok": 2.7,
+      "note": "阿里云百炼官方价：输入 ¥0.8 / 输出 ¥2.7（缓存命中 ¥0.1；Batch 另有 5 折，未采用）。"
+    },
+    "glm-5.3-flash": {
+      "prompt_per_mtok": 0.8,
+      "completion_per_mtok": 2.8,
+      "note": "智谱 BigModel 官方价：输入 ¥0.8 / 输出 ¥2.8（缓存命中 ¥0.23）。"
+    },
+    "glm-5.3-flashx": {
+      "prompt_per_mtok": 2.0,
+      "completion_per_mtok": 7.0,
+      "note": "智谱 BigModel 官方价：输入 ¥2 / 输出 ¥7（缓存命中 ¥0.57）。"
+    },
+    "mimo-v2.6-flash": {
+      "prompt_per_mtok": 1.0,
+      "completion_per_mtok": 2.0,
+      "note": "小米 MiMo 官方价：输入未命中 ¥1 / 缓存命中 ¥0.02 / 输出 ¥2（Batch 约半价，未采用）。"
     }
   }
 }
