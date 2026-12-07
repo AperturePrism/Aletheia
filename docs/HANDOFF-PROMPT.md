@@ -18,7 +18,7 @@
 你将接手 **Aletheia** 的开发工作。这是一个以「可证明性」为第一原则的自主渗透测试系统：
 结论必须由证据显现，不可由模型声称。
 
-**仓库**：`github.com/AperturePrism/Aletheia`（当前 HEAD：`c60ec91`，最新 tag：`v0.7.0`）
+**仓库**：`github.com/AperturePrism/Aletheia`（当前 HEAD：`0cf992c`，最新 tag：`v0.8.0-beta.1`）
 **技术栈**：Go（L0 + 横切 + CLI + daemon）/ Python（L1–L4 + Agent）/ React + TS（WebUI）
 
 ---
@@ -69,6 +69,10 @@
   143h 稳定性 ✅ **已验证 PASS**（2026-11-13 回填），
   但**适用性限定在 2026-10-25 的构建** —— 其后 `core/orchestrate` 变更不在覆盖内。
 - **⬜ I13 未开工** —— 受 R10 约束：I12 未收口不得进入。
+- **🎉 首个公开 beta 已发布（`v0.8.0-beta.1`，2026-12-07）**：会话入口
+  `scripts/run-session.py`（Plan → NextReady → Execute → ReportTaskResult）与
+  `QUICKSTART.md`；端到端已在本机 nmap + httpx 上实跑通过。
+  **预发布不改变门禁状态** —— I12 仍未收口，I13 仍不得开工。
 - **一份 `contract:` 提交待外部复核**：补齐 GetGraph / ListSessions /
   AssembleRequest 覆盖字段（按 R1 备齐可复核材料包；**单人开发模式不要求第二人签署**，
   交叉验证由项目负责人另行安排 —— 见 `docs/decisions/DEC-2026-12-07-solo-dev-mode.md`）。
