@@ -28,11 +28,28 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "agents" / "src"))
 
+from aletheia.providers.pricing import (
+    CostBreakdown,
+    Pricing,
+    currency_cost,
+    load_pricing,
+    reduction_ratio,
+)
 from aletheia.providers.provider import (
     DEFAULT_TIER_EXTRAS,
     DEFAULT_TIERS,
     CostLedger,
     OpenAICompatProvider,
+)
+
+#: 官方价目表（厂商公开标价，与渠道促销无关 —— 见该文件的 _comment）。
+DEFAULT_PRICING = (
+    Path(__file__).resolve().parents[2]
+    / "agents"
+    / "src"
+    / "aletheia"
+    / "providers"
+    / "pricing.official.json"
 )
 
 BASE = os.environ.get("ALETHEIA_LLM_BASE", "https://token.sensenova.cn/v1")
@@ -120,6 +137,11 @@ def run_config(
     elapsed = time.monotonic() - t0
 
     all_entries = [e for led in ledgers.values() for e in led.entries]
+    # 合并成一个账本：currency_cost 需要一个账本算总额 + 分模型/分档位。
+    # （task_tier 是条目级字段，合并后分档口径不变。）
+    merged = CostLedger()
+    for e in all_entries:
+        merged.record(e)
     by_model: dict[str, int] = {}
     by_tier: dict[str, int] = {}
     reasoning = 0
@@ -136,12 +158,63 @@ def run_config(
         "reasoning_tokens": reasoning,
         "by_model": by_model,
         "by_tier": by_tier,
+        "_ledger": merged,
     }
+
+
+def _money(runs: dict[str, dict], pricing: Pricing | None) -> dict:
+    """货币口径核算（DoD② 主判据）。
+
+    **为什么必须单独核算而不是用 token 降幅顶替**：token 口径只是货币降幅的
+    下界估计（`docs/decisions/DEC-2026-11-03-i12-cost-basis.md`），
+    主判据是**货币口径 ≥60%**。
+
+    **缺价模型 → 直接失败**（`currency_cost` 的 fail-closed 语义）：
+    不做部分核算 —— 部分核算的总额偏小，却看起来像个完整数字。
+    """
+    if pricing is None:
+        return {}
+    breakdowns: dict[str, CostBreakdown] = {}
+    for name, r in runs.items():
+        breakdowns[name] = currency_cost(r["_ledger"], pricing)
+
+    baseline = breakdowns["single_model"]
+    out: dict = {
+        "currency": pricing.currency,
+        "pricing_source": pricing.source,
+        "pricing_version": pricing.version,
+        "total": {k: round(v.total, 6) for k, v in breakdowns.items()},
+        "by_model": {
+            k: {m: round(c, 6) for m, c in v.by_model.items()} for k, v in breakdowns.items()
+        },
+    }
+    for name in ("tiered", "optimized", "tiered_reasoning_off"):
+        if name in breakdowns:
+            out[f"money_drop_pct_{name}"] = round(
+                reduction_ratio(baseline, breakdowns[name]) * 100, 2
+            )
+    out["dod2_pass_60pct_money"] = bool(
+        out.get("money_drop_pct_optimized", -1) >= 60.0
+        or out.get("money_drop_pct_tiered", -1) >= 60.0
+        or out.get("money_drop_pct_tiered_reasoning_off", -1) >= 60.0
+    )
+    return out
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--small", action="store_true", help="每类 2 变体试跑")
+    ap.add_argument(
+        "--pricing",
+        type=Path,
+        default=DEFAULT_PRICING,
+        help="价目表路径（默认：厂商官方价 pricing.official.json）",
+    )
+    ap.add_argument(
+        "--no-pricing",
+        action="store_true",
+        help="跳过货币口径核算（只出 token 口径结果）",
+    )
     args = ap.parse_args()
     if not os.environ.get("ALETHEIA_LLM_KEY"):
         print("ALETHEIA_LLM_KEY 未设置", file=sys.stderr)
@@ -175,6 +248,18 @@ def main() -> int:
     def drop_pct(r: dict) -> float:
         return round((r_a["total_tokens"] - r["total_tokens"]) / r_a["total_tokens"] * 100, 2)
 
+    pricing: Pricing | None = None
+    if not args.no_pricing:
+        pricing = load_pricing(args.pricing)
+        print(f"价目表：{pricing.source}@{pricing.version}（{pricing.currency}）")
+
+    runs = {
+        "single_model": r_a,
+        "tiered": r_b,
+        "optimized": r_c,
+        "tiered_reasoning_off": r_d,
+    }
+
     report = {
         "workload": {"variants": variants, "weights": WEIGHTS, "calls_per_config": len(work)},
         "single_model": r_a,
@@ -185,8 +270,12 @@ def main() -> int:
         "token_drop_pct_optimized": drop_pct(r_c),
         "token_drop_pct_reasoning_off": drop_pct(r_d),
         "dod2_pass_60pct": drop_pct(r_d) >= 60.0,
-        "note": "token 口径是货币成本降幅的下界估计（轻档单价通常更低）",
+        "note": "token 口径是货币成本降幅的下界估计（轻档单价通常更低）；货币口径见 money 段",
+        "money": _money(runs, pricing),
     }
+    # 账本对象不能进 JSON
+    for r in runs.values():
+        r.pop("_ledger", None)
     out = Path(__file__).with_name("last_run.json")
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))

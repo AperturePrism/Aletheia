@@ -9,6 +9,53 @@
 
 ## [Unreleased]
 
+### 证据 · I12 DoD① 的 143h 原始数据入库 + 判定可复算；DoD② 官方价目表就位（2026-12-07）
+
+> 起因：DoD① 的结论此前**只有一段文字**，原始采样在 `.gitignore` 排除的 `last_run/` 里，
+> 仓库内既无数据也无判定器 —— 结论无法被第三方复算。本次经 NAS 取回归档（不含任何密钥），
+> 并抽出**与 `tests/stability/run.sh` 同源**的判定器，让判定可重算。
+
+**Added**
+
+- `tests/stability/judge.py` —— 归档判定器：判据与 `run.sh` 内嵌判定同源，阈值未改；
+  三态结论（PASS / FAIL / UNDETERMINED）：**缺外部证据 → UNDETERMINED（不是 PASS）**，
+  **判据算不出来 → fail-closed 记 FAIL 但判据状态标 UNDETERMINED**。
+- `tests/stability/test_judge.py` —— 17 个用例，含**两次真实 143h 运行的判定回归锁定**
+  （`@pytest.mark.redline`）与"手改 verdict.json 会被发现"的断言。
+- `tests/stability/results/i12-143h/` —— 两次 143h 运行的归档证据：
+  原始采样 CSV + 探测循环脚本 + 宿主侧证据（`evidence.json`）+ 判定结果 + 来源与 md5。
+  **未归档**：一次性 Ed25519 私钥、账本 DB、镜像与二进制。
+- `agents/src/aletheia/providers/pricing.official.json` —— 厂商官方价目表（CNY/百万 token，
+  版本 2026-12-07）：GLM-5.2 ¥8/¥28 · deepseek-flash ¥2/¥8（高峰档）· sensenova-6.8-flash-lite ¥15/¥90。
+- `tests/i12/test_money_basis.py` —— 8 个用例：官方价目表可加载、**覆盖路由用到的每个模型**
+  （新增档位模型忘报价即红）、货币降幅与 token 降幅互相独立、缺价模型 fail-closed。
+- `docs/decisions/DEC-2026-12-07-i12-stability-verdict.md` —— **PENDING 决策请求**：
+  DoD① 以哪次运行为准（A / B / C 三口径 + 建议），并列出需负责人回答的三点。
+
+**Changed**
+
+- `tests/i12/cost_benchmark.py` —— 接入货币口径核算（`--pricing` / `--no-pricing`），
+  产出 `money` 段（各配置货币成本、分模型成本、`money_drop_pct_*`、`dod2_pass_60pct_money`）；
+  缺价模型直接失败，不做部分核算。
+- `docs/04` §I12 回填 —— DoD① 行改为「v1 达成（数据已入库可复算）＋ v2 FAIL 一次事故（根因未定位）」；
+  DoD② 行补官方价目表与核算链路的进展（数值仍待一次真实渠道运行）。
+- `docs/iterations/I12-自检报告.md` §6.2 —— 追加 2026-12-07 补充（不改写原结论）：数据已归档可复算、
+  第二次 143h 运行判定 FAIL、判定口径待裁定、**harness 缺少诊断采集**这一工程缺陷。
+- `tests/stability/README.md` —— 新增「归档判定」一节（判定器、复算命令、三态语义）。
+
+**证据**
+
+| 运行 | 窗口（UTC） | 判定 | 关键数字 |
+|---|---|---|---|
+| run-2026-10-25 | 10-25T23:47:59Z ~ 10-31T22:47:55Z | **PASS** | 16990 轮 · 探针失败 0 · RSS 采样失败 0 · fp −49.06% / ad −37.19% |
+| run-2026-11-13 | 11-13T15:56:31Z ~ 11-19T14:56:30Z | **FAIL** | 16745 轮 · 探针失败 **28**（全在 11-17T05:54Z~07:55Z 一个约 2 小时窗口内）· 宿主与容器均未重启 · **根因未定位，事故未留下诊断工件** |
+
+**Fixed**
+
+- `docs/04` §I12 回填与 `docs/iterations/I12-自检报告.md` §6.2 关于 DoD① 的表述此前互相矛盾
+  （一处「未验证 / 仓库中无结果文件」、一处「已回填 PASS」）—— 现统一为可复算的口径。
+
+
 ### 决策 · I12 降本口径定案 + 货币口径核算机制（DEC-2026-11-03）（2026-11-03）
 
 > `04` §I12 DoD② 写着"成本降 ≥60%"，**却没写明是 token 还是货币口径**，
