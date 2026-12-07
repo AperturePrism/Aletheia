@@ -91,9 +91,16 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Releasing: $VERSION"
 
-          # 校验 tag 形如 v0.N.0（docs/04 §5）。
-          if ! echo "$VERSION" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "::error::tag '$VERSION' 不符合 SemVer（docs/04 §5 要求 v0.{迭代号}.0）"
+          # 校验 tag 是 SemVer：v0.N.0（docs/04 §5 的迭代节奏）或带预发布后缀
+          # 的 v0.N.0-beta.M / -rc.M（首个公开 beta 用；发布步骤会据 '-' 自动
+          # 标记 prerelease）。
+          #
+          # 为什么允许后缀：本工作流下方已有
+          #   prerelease: contains(needs.gate.outputs.version, '-')
+          # —— 它**预期**会收到带后缀的版本。此前正则只接受三段式，
+          # 两处自相矛盾，导致首个 beta tag（v0.8.0-beta.1）被自己的门禁拦下。
+          if ! echo "$VERSION" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::tag '$VERSION' 不符合 SemVer（正式版 v0.{迭代号}.0，或 v0.N.0-beta.M）"
             exit 1
           fi
 
