@@ -138,6 +138,32 @@ for cfg in ("single_model", "tiered", "optimized", "tiered_reasoning_off"):
     print(cfg, currency_cost_from_splits(report[cfg]["by_model_usage"], pricing)["total"])
 ```
 
+### 轻档选型实验（`select_light_tier.py`）
+
+天花板才是瓶颈时，先量一遍"哪些轻档模型真的既便宜、又不啰嗦"：
+
+```bash
+ALETHEIA_LLM_KEY=... python tests/i12/select_light_tier.py \
+  --models deepseek-v4.1-flash,glm-5.3-flash,glm-5.3-flashx,mimo-v2.6-flash,minimax-m3.1-flash \
+  --out tests/i12/light_tier_selection.json
+```
+
+真实渠道实测（机械档位 16 调用/候选，2026-12-07）：
+
+| 候选轻档 | 官方价（¥/Mtok 入/出） | tok/次 | 推理占输出 | ¥/次 | 预测降幅 |
+|---|---|---|---|---|---|
+| **mimo-v2.6-flash** | 1.0 / 2.0 | **165.3** | 91.7% | **0.000299** | **52.97%** |
+| glm-5.3-flash | 0.8 / 2.8 | 211.5 | 93.8% | 0.000524 | 51.68% |
+| minimax-m3.1-flash | 1.0 / 4.0 | 298.8 | 87.3% | 0.000523 | 51.68% |
+| glm-5.3-flashx | 2.0 / 7.0 | 222.8 | 94.1% | 0.001388 | 46.72% |
+| deepseek-v4.1-flash | 2.0 / 8.0 | 247.2 | 95.9% | 0.001664 | 45.13% |
+| qwen3.8-flash | 0.8 / 2.7 | — | — | — | 16/16 全部 500 |
+
+**这个渠道的"flash"模型都在思考**（推理占输出 87–96%）—— "flash"≠"轻"，
+它们只是**便宜**。换轻档最多把降幅抬到 ~53%，天花板（61.83%）才是瓶颈。
+
+**缺官方价 → 直接报错**（不按 0 计价）：没有官方价的模型，它的"便宜"无从核对。
+
 ### ★ 失败即不可比（这条是踩出来的）
 
 第一次全量运行（`last_run_2026-12-07_trae_run1.json`）里，

@@ -1,0 +1,179 @@
+{
+  "channel": {
+    "base_url": "https://trae.binbim.top/v1",
+    "api_key_in_report": false
+  },
+  "workload": {
+    "tiers": [
+      "rank",
+      "parse_assist"
+    ],
+    "variants": 2,
+    "calls_per_model": 16
+  },
+  "reasoning_extras": null,
+  "pricing": {
+    "source": "https://open.bigmodel.cn/pricing（GLM-5.2 / 5.3 / 5.4 / 5.3-Flash / 5.3-FlashX）｜ https://api-docs.deepseek.com/quick_start/pricing（deepseek-flash / deepseek-v4.1-flash）｜ https://platform.sensenova.cn/docs 计费页（sensenova-6.8-flash-lite）｜ https://bailian.console.aliyun.com/cn-beijing?tab=model（qwen3.8-flash）｜ https://mimo.mi.com/docs/en-US/price/pay-as-you-go（mimo-v2.6-flash）｜ https://platform.minimax.cn/docs/guides/pricing（minimax-m3.1-flash）",
+    "version": "2026-12-07",
+    "currency": "CNY"
+  },
+  "baseline_report": "last_run_2026-12-07_trae.json",
+  "profiles": [
+    {
+      "model": "deepseek-v4.1-flash",
+      "calls": 16,
+      "samples": 16,
+      "errors": 0,
+      "elapsed_s": 44.8,
+      "prompt_tokens": 836,
+      "completion_tokens": 3120,
+      "reasoning_tokens": 2992,
+      "total_tokens": 3956,
+      "tokens_per_call": 247.2,
+      "reasoning_share_pct": 95.9,
+      "money": 0.026632,
+      "money_per_call": 0.0016645,
+      "official_price": {
+        "prompt_per_mtok": 2.0,
+        "completion_per_mtok": 8.0
+      }
+    },
+    {
+      "model": "glm-5.3-flash",
+      "calls": 16,
+      "samples": 16,
+      "errors": 0,
+      "elapsed_s": 202.5,
+      "prompt_tokens": 548,
+      "completion_tokens": 2836,
+      "reasoning_tokens": 2659,
+      "total_tokens": 3384,
+      "tokens_per_call": 211.5,
+      "reasoning_share_pct": 93.8,
+      "money": 0.008379,
+      "money_per_call": 0.00052369,
+      "official_price": {
+        "prompt_per_mtok": 0.8,
+        "completion_per_mtok": 2.8
+      }
+    },
+    {
+      "model": "glm-5.3-flashx",
+      "calls": 16,
+      "samples": 16,
+      "errors": 0,
+      "elapsed_s": 64.1,
+      "prompt_tokens": 548,
+      "completion_tokens": 3017,
+      "reasoning_tokens": 2840,
+      "total_tokens": 3565,
+      "tokens_per_call": 222.8,
+      "reasoning_share_pct": 94.1,
+      "money": 0.022215,
+      "money_per_call": 0.00138844,
+      "official_price": {
+        "prompt_per_mtok": 2.0,
+        "completion_per_mtok": 7.0
+      }
+    },
+    {
+      "model": "mimo-v2.6-flash",
+      "calls": 16,
+      "samples": 16,
+      "errors": 0,
+      "elapsed_s": 126.8,
+      "prompt_tokens": 500,
+      "completion_tokens": 2145,
+      "reasoning_tokens": 1966,
+      "total_tokens": 2645,
+      "tokens_per_call": 165.3,
+      "reasoning_share_pct": 91.7,
+      "money": 0.00479,
+      "money_per_call": 0.00029937,
+      "official_price": {
+        "prompt_per_mtok": 1.0,
+        "completion_per_mtok": 2.0
+      }
+    },
+    {
+      "model": "minimax-m3.1-flash",
+      "calls": 16,
+      "samples": 16,
+      "errors": 0,
+      "elapsed_s": 63.6,
+      "prompt_tokens": 3582,
+      "completion_tokens": 1198,
+      "reasoning_tokens": 1046,
+      "total_tokens": 4780,
+      "tokens_per_call": 298.8,
+      "reasoning_share_pct": 87.3,
+      "money": 0.008374,
+      "money_per_call": 0.00052337,
+      "official_price": {
+        "prompt_per_mtok": 1.0,
+        "completion_per_mtok": 4.0
+      }
+    },
+    {
+      "model": "qwen3.8-flash",
+      "calls": 16,
+      "samples": 0,
+      "errors": 16,
+      "elapsed_s": 42.5,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "tokens_per_call": null,
+      "reasoning_share_pct": null,
+      "money": 0.0,
+      "money_per_call": null,
+      "official_price": {
+        "prompt_per_mtok": 0.8,
+        "completion_per_mtok": 2.7
+      }
+    }
+  ],
+  "projections": [
+    {
+      "model": "deepseek-v4.1-flash",
+      "light_cost": 0.06658,
+      "projected_tiered_total": 0.382208,
+      "projected_drop_pct": 45.13,
+      "ceiling_pct": 54.69,
+      "light_calls_in_full_benchmark": 40
+    },
+    {
+      "model": "glm-5.3-flash",
+      "light_cost": 0.020948,
+      "projected_tiered_total": 0.336576,
+      "projected_drop_pct": 51.68,
+      "ceiling_pct": 54.69,
+      "light_calls_in_full_benchmark": 40
+    },
+    {
+      "model": "glm-5.3-flashx",
+      "light_cost": 0.055538,
+      "projected_tiered_total": 0.371166,
+      "projected_drop_pct": 46.72,
+      "ceiling_pct": 54.69,
+      "light_calls_in_full_benchmark": 40
+    },
+    {
+      "model": "mimo-v2.6-flash",
+      "light_cost": 0.011975,
+      "projected_tiered_total": 0.327603,
+      "projected_drop_pct": 52.97,
+      "ceiling_pct": 54.69,
+      "light_calls_in_full_benchmark": 40
+    },
+    {
+      "model": "minimax-m3.1-flash",
+      "light_cost": 0.020935,
+      "projected_tiered_total": 0.336563,
+      "projected_drop_pct": 51.68,
+      "ceiling_pct": 54.69,
+      "light_calls_in_full_benchmark": 40
+    }
+  ]
+}
