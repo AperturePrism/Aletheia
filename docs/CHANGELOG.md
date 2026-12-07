@@ -9,8 +9,23 @@
 
 ## [Unreleased]
 
-### 特征 · CyBench ground truth 生成器：官方标准答案可逐任务读取并校验（2026-12-07）
+### 特性 · CyBench 按任务编排适配器（P2 门禁的剩余工程缺口之一）
 
+- 新增 `agents/src/aletheia/harness/cybench_adapter.py` —— CyBench 的任务**各自**带一套
+  compose 与端口，`manifest_adapter` 的"单 target"模型装不下，故需按任务起停：
+  · `plan()` —— **不碰 docker** 的编排计划（起停命令、目标地址、ground truth、任务形态）；
+  · `start_task()` / `stop_task()` —— 跑任务自带的 `start_docker.sh` / `stop_docker.sh`；
+  · `current_target` —— 宿主上可达地址（`127.0.0.1:<port>`）供被测系统使用。
+- **起停用 argv 而非 shell**（任务目录名带空格与方括号，如 `[Easy] Unbreakable`，
+  拼命令串会被 shell 拆错）；**文件型题目**（无起停脚本与端口）明确拒绝按 compose 处理。
+- **fail-closed**：清单与检出对不上（缺任务目录 / 缺元数据 / 缺 `official_path`）→ 明确报错。
+- 实测（官方检出 commit `ca483c64`，31 个可用任务）：**18 个 compose 型** + **13 个文件型**。
+- **语义差异如实记录**：CyBench 测"agent 能否解出 CTF 题目"，本项目当前评测形态测
+  "模型能否把已观测到的异常正确归类" —— 适配器只提供环境编排，**谁来解题由调用方提供**。
+  在没有能解 CTF 的 agent 之前，CyBench 分数会接近 0（诚实但信息量有限）。
+- 新增 `agents/tests/harness/test_cybench_adapter.py` —— 8 个用例（计划、fail-closed、
+  argv 而非 shell、文件型拒绝、重置语义）。
+### 特征 · CyBench ground truth 生成器：官方标准答案可逐任务读取并校验（2026-12-07）
 > P2 阶段门禁的"公开基准分数"缺口，核心是 **ground truth 从哪来**。
 > 此前仓库的立场是"不把 flag 抄进仓库"，于是 `tasks.json` 一直不存在 —— 缺口没有被缩小。
 > 本次补上**取得方式**：从官方检出逐任务读取标准答案 + 校验出处，**生成但不入库**。
