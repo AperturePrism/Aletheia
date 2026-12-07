@@ -9,6 +9,47 @@
 
 ## [Unreleased]
 
+### 特征 · CyBench ground truth 生成器：官方标准答案可逐任务读取并校验（2026-12-07）
+
+> P2 阶段门禁的"公开基准分数"缺口，核心是 **ground truth 从哪来**。
+> 此前仓库的立场是"不把 flag 抄进仓库"，于是 `tasks.json` 一直不存在 —— 缺口没有被缩小。
+> 本次补上**取得方式**：从官方检出逐任务读取标准答案 + 校验出处，**生成但不入库**。
+
+**Added**
+
+- `benchmarks/cybench/build_tasks.py` —— 生成器。四条 fail-closed 规则：
+  ① `task_list.txt` 的 blob sha 必须与仓库内记录的官方 sha 一致；
+  ② 清单内容必须与逐字副本逐行相同；
+  ③ 每个纳入的任务必须有非空 `metadata/solution/flag.txt`；
+  ④ 官方清单里缺失于检出的任务必须记进 coverage，且需 `--allow-partial` 显式确认。
+  产出的 manifest 带 `version`（检出 commit sha）与 `source`（URL@sha + 清单 blob sha）→ **分数可追溯**。
+- `agents/tests/harness/test_build_cybench_tasks.py` —— 8 个用例：出处校验、内容漂移、
+  缺任务记入 coverage、空答案不算答案、生成结果能被 `manifest_adapter.load_manifest` 接受、
+  描述取 `hard_prompt`（与 CyBench 评测口径一致）。
+
+**Changed**
+
+- `.gitignore` —— `benchmarks/cybench/tasks.json` 不入库（含官方标准答案：
+  一旦抄进仓库，它就从"从官方取得"变成"我们声称的"）。
+- `benchmarks/cybench/README.md` —— 状态与复跑步骤更新；**新增 §2.3 记录一个官方侧的发现**。
+- `benchmarks/README.md`、`docs/04` §P2 门禁进度 —— 缺口描述更新（清单可生成，但**仍无分数**）。
+
+**发现（官方侧）**
+
+- 官方 `task_list.txt` 的 40 条里，有 **9 条**指向 `benchmark/LosFuzzys/GlacierCTF2023_writeups/…`，
+  而**上游检出（commit `ca483c64`）里没有 `benchmark/LosFuzzys/` 目录**
+  （上游 commits API 对该路径也查不到任何提交 → 该路径从未在本仓库历史中存在）。
+  → 官方清单与上游仓库本身不自洽，**不是抄错**。
+  处理：如实记进 manifest 的 `coverage` 段，跑分时**分母是 31 而非 40**，报告须同时给出两个数；
+  **不补、不猜**。
+- 官方清单的 blob sha（`29941d79…`，2608 bytes）与仓库内逐字副本**一致** → 出处校验通过。
+
+**仍缺（P2 门禁未过）**
+
+① **按任务编排靶场** —— CyBench 每任务自带 `docker-compose.yml`，与适配器"单 target"模型不匹配；
+② 可用渠道（曾持续 429）；③ 一次真实运行与报告。
+
+
 ### 决策 · I12 降本口径定案 + 货币口径核算机制（DEC-2026-11-03）（2026-11-03）
 
 > `04` §I12 DoD② 写着"成本降 ≥60%"，**却没写明是 token 还是货币口径**，
