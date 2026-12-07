@@ -218,6 +218,7 @@ def test_money_drop_is_none_not_crash_when_incomparable() -> None:
 REPO_ROOT = Path(__file__).resolve().parents[2]  # 仓库根（tests/i12/x.py → parents[2]）
 REPORT = REPO_ROOT / "tests" / "i12" / "last_run_2026-12-07_trae.json"
 REPORT_RUN1 = REPO_ROOT / "tests" / "i12" / "last_run_2026-12-07_trae_run1.json"
+REPORT_MIMO = REPO_ROOT / "tests" / "i12" / "last_run_2026-12-07_trae_mimo.json"
 
 
 def test_saved_report_money_is_recomputable_from_the_json() -> None:
@@ -240,6 +241,30 @@ def test_saved_report_money_is_recomputable_from_the_json() -> None:
         recomputed = currency_cost_from_splits(splits, pricing)
         assert recomputed["total"] == pytest.approx(money["total"][cfg], abs=1e-6), cfg
         assert recomputed["by_model"] == pytest.approx(money["by_model"][cfg], abs=1e-6), cfg
+
+
+def test_second_full_run_is_also_recomputable_and_below_the_target() -> None:
+    """★ 第二次全量运行（换最优轻档 `mimo-v2.6-flash`）同样可复算，
+    且**同样未达 60%** —— 两次独立运行给出同一个答案。
+
+    这条断言锁住"未达成"这个事实：任何人改动归档报告里的数字（把 55.55 改成 60+），
+    这里立刻红。
+    """
+    if not REPORT_MIMO.exists():
+        pytest.skip("尚无归档报告")
+    report = json.loads(REPORT_MIMO.read_text(encoding="utf-8"))
+    pricing = load_pricing(DEFAULT_PRICING)
+    money = report["money"]
+    assert "error" not in money
+
+    for cfg in ("single_model", "tiered", "optimized", "tiered_reasoning_off"):
+        recomputed = currency_cost_from_splits(report[cfg]["by_model_usage"], pricing)
+        assert recomputed["total"] == pytest.approx(money["total"][cfg], abs=1e-6), cfg
+
+    assert money["all_configs_clean"] is True
+    assert money["dod2_pass_60pct_money"] is False
+    best = max(v for k, v in money.items() if k.startswith("money_drop_pct_") and v is not None)
+    assert best < 60.0, f"归档报告的最佳货币降幅变成了 {best}% —— 结论变了就该重写裁定请求"
 
 
 def test_archived_run1_is_marked_incomparable_not_passed() -> None:
