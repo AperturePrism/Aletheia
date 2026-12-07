@@ -39,11 +39,20 @@ WARMUP=600
 HTTP_PORT=7723   # WebUI / HTTP 调试通道
 GRPC_PORT=7724   # alethd gRPC 服务 —— IngestService 探针目标
 FP_PORT=7728     # focalplane —— LedgerService 探针目标
+# 连续失败达到该次数即**中止并留事故工件**（默认 3）。
+# 为什么要有这个阈值：长时挂机的价值全在"出事时能查"。
+# 143h v2 那次事故（2026-11-17 05:54~07:55Z，28 轮失败）之所以**根因未定位**，
+# 就是因为 harness 在那之后仍继续跑了 100 多小时，而当时的工件里
+# **没有任何"出事了"的记录**（失败原因被覆盖、服务日志停更、无告警）。
+# 连续失败 ≥3 轮几乎必然是"服务不可用"而不是"偶发抖动" —— 此时的正确动作是
+# **立刻停下并把现场保存下来**，而不是继续跑完再报个数字。
+FAIL_ABORT=${FAIL_ABORT:-3}
 while [ $# -gt 0 ]; do
     case "$1" in
         --duration) DURATION="$2"; shift 2 ;;
         --interval) INTERVAL="$2"; shift 2 ;;
         --warmup) WARMUP="$2"; shift 2 ;;
+        --fail-abort) FAIL_ABORT="$2"; shift 2 ;;
         *) echo "unknown arg: $1"; exit 2 ;;
     esac
 done
@@ -178,13 +187,27 @@ else
     AGENTS_SRC="$REPO_ROOT/agents/src"
 fi
 export PYTHONPATH="$AGENTS_SRC"
-"$PY" -m aletheia.focalplane.server \
+# ★ 服务日志必须**逐行带时间戳且不被缓冲**：
+#   · `-u`（Python 无缓冲）—— 否则 stdout 重定向到文件时是块缓冲（4–8KB 才落盘），
+#     进程一死缓冲区里的日志**全丢**，这就是 143h v2 事故"日志停更于启动日"的原因；
+#   · 逐行加 UTC 时间戳 —— 否则日志和采样序列（timeseries.csv）对不上时间轴，
+#     "哪一分钟出的事"无从判断。
+# 这两条不是锦上添花：**没有它们，长时挂机出事故就等于没跑**。
+stamp() {  # 逐行加 UTC 时间戳并立即落盘（不经 shell 缓冲）
+    while IFS= read -r line; do
+        printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$line"
+    done
+}
+# 用**进程替换**而不是管道：管道会让 $! 变成 stamper 的 PID，
+# 于是 `kill -0 $FP_PID` 探活与 cleanup 都探错了对象（被测服务反而没人管）。
+# 进程替换下 $! 仍是被测进程自己的 PID ✓
+"$PY" -u -m aletheia.focalplane.server \
     --db "$RUN_DIR/ledger.db" \
     --addr "127.0.0.1:$FP_PORT" \
-    --pubkey-hex "$PUB_HEX" > "$RUN_DIR/focalplane.log" 2>&1 &
+    --pubkey-hex "$PUB_HEX" > >(stamp > "$RUN_DIR/focalplane.log") 2>&1 &
 FP_PID=$!
 "$ALETHD" -c "$REPO_ROOT/$RUN_DIR/alethd.yaml" \
-    --authorization "$REPO_ROOT/$RUN_DIR/roe.yaml" > "$RUN_DIR/alethd.log" 2>&1 &
+    --authorization "$REPO_ROOT/$RUN_DIR/roe.yaml" > >(stamp > "$RUN_DIR/alethd.log") 2>&1 &
 AD_PID=$!
 cleanup() {
     kill "$FP_PID" "$AD_PID" 2>/dev/null
@@ -207,6 +230,7 @@ RSS_FAIL=0
 CRASHES=0
 ELAPSED=0
 SEQ=0
+CONSEC_FAIL=0
 
 # RSS 采样走 tests/stability/rss.py（跨平台，失败显式非零退出）。
 # 刻意**不**回退到 shell 的 powershell / /proc 分支：采样不到必须记为
@@ -225,6 +249,65 @@ read_rss() { # $1=shell pid；成功回显 KB，失败回显空串
     "$PY" tests/stability/rss.py --pid "$(native_pid "$1")" 2>/dev/null || true
 }
 
+# 事故现场快照：把"出事那一刻"能拿到的工件全部落盘并写一份人可读的摘要。
+#
+# 为什么必须有它：长时挂机最贵的失败模式不是"挂了"，而是"挂了但没留下任何痕迹"——
+# 143h v2 那次事故（2026-11-17 05:54~07:55Z，28 轮探针失败）就是这样：
+# 根因至今未定位，因为当时 harness 在失败之后又跑了 100 多小时，
+# 而工件里**没有任何"出事了"的记录**（失败原因被覆盖、服务日志停更、无告警）。
+snapshot_incident() {  # $1 = 触发原因
+    local reason="$1"
+    local inc="$RUN_DIR/incident"
+    mkdir -p "$inc"
+    {
+        echo "# 稳定性事故现场"
+        echo
+        echo "- 触发原因：${reason}"
+        echo "- 触发时刻（UTC）：$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        echo "- 已完成轮次：${SEQ}"
+        echo "- 累计探针失败：${PROBE_FAIL}"
+        echo "- 连续失败：${CONSEC_FAIL}"
+        echo "- 被测进程：focalplane pid=${FP_PID} alethd pid=${AD_PID}"
+        echo
+        echo "## 进程存活状态"
+        for pid_name in "focalplane:${FP_PID}" "alethd:${AD_PID}"; do
+            local name="${pid_name%%:*}" pid="${pid_name##*:}"
+            if kill -0 "$pid" 2>/dev/null; then
+                echo "- ${name} (pid=${pid})：**存活**"
+            else
+                echo "- ${name} (pid=${pid})：**已退出** ← 若这是根因，这就是现场"
+            fi
+        done
+        echo
+        echo "## 服务日志尾部（各 200 行）"
+        echo
+        echo '### focalplane.log'
+        echo '```'
+        tail -200 "$RUN_DIR/focalplane.log" 2>/dev/null || echo "(无)"
+        echo '```'
+        echo
+        echo '### alethd.log'
+        echo '```'
+        tail -200 "$RUN_DIR/alethd.log" 2>/dev/null || echo "(无)"
+        echo '```'
+        echo
+        echo "## 探针日志尾部（各 200 行）"
+        echo '```'
+        tail -200 "$PROBE_LOG" 2>/dev/null || echo "(无)"
+        echo '```'
+        echo
+        echo "## 采样序列尾部（各 50 行）"
+        echo '```'
+        tail -50 "$CSV" 2>/dev/null || echo "(无)"
+        echo '```'
+    } > "$inc/INCIDENT.md" 2>&1
+    # 原始日志也复制一份（INCIDENT.md 里的是尾部，完整日志在同目录）
+    for f in focalplane.log alethd.log probe.log timeseries.csv; do
+        [ -f "$RUN_DIR/$f" ] && cp "$RUN_DIR/$f" "$inc/$f" 2>/dev/null || true
+    done
+    echo "ALERT: 稳定性事故现场已保存 → $inc/INCIDENT.md（原因：${reason}）"
+}
+
 # 时长基准用**真实墙钟**而非累加 INTERVAL：每轮除 sleep 外还有探针与采样
 # 开销（本机实测每轮 +10s 量级），累加会让标称 24h 实际跑成 30h+，
 # 与 Q8「连续 24h」的字面语义不符。
@@ -237,22 +320,31 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
 
     if ! kill -0 "$FP_PID" 2>/dev/null; then
         echo "CRASH: focalplane exited at $TS"; CRASHES=$((CRASHES + 1))
+        snapshot_incident "focalplane exited at $TS"
         break
     fi
     if ! kill -0 "$AD_PID" 2>/dev/null; then
         echo "CRASH: alethd exited at $TS"; CRASHES=$((CRASHES + 1))
+        snapshot_incident "alethd exited at $TS"
         break
     fi
 
+    # 探针输出先落临时文件、再加时间戳追加进 probe.log。
+    # ★ 不能写成 `probe.py ... | stamp >> log`：管道的退出码取**最后一条命令**（stamp），
+    #   探针失败会被当成成功 —— 那样 PROBE_FAIL 永远是 0，判据 2 形同虚设。
+    #   （这正是"看起来在测、其实没测"的一类静默失效。）
     if "$PY" tests/stability/probe.py \
         --alethd "127.0.0.1:$GRPC_PORT" \
         --focalplane "127.0.0.1:$FP_PORT" \
-        --key-hex "$RUN_DIR/probe_key.hex" --seq "$SEQ" >> "$PROBE_LOG" 2>&1; then
+        --key-hex "$RUN_DIR/probe_key.hex" --seq "$SEQ" > "$RUN_DIR/.probe_out" 2>&1; then
         PROBE=ok
+        CONSEC_FAIL=0
     else
         PROBE=fail
         PROBE_FAIL=$((PROBE_FAIL + 1))
+        CONSEC_FAIL=$((CONSEC_FAIL + 1))
     fi
+    stamp < "$RUN_DIR/.probe_out" >> "$PROBE_LOG"
 
     # 采不到 RSS 记 RSS_FAIL：内存判据缺证据时不得给出通过结论。
     FP_KB=$(read_rss "$FP_PID")
@@ -262,6 +354,13 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
 
     echo "$TS,$PROBE,$FP_KB,$AD_KB" >> "$CSV"
     echo "  [$TS] probe=$PROBE fp_rss=${FP_KB:-NA}KB ad_rss=${AD_KB:-NA}KB"
+
+    # 连续失败达阈值 → 立刻中止并**保存事故现场**。
+    # 判定仍然照常走（失败数会被如实计入，判定不会因此变绿）。
+    if [ "$CONSEC_FAIL" -ge "$FAIL_ABORT" ]; then
+        snapshot_incident "consecutive_probe_failures=$CONSEC_FAIL at $TS"
+        break
+    fi
 done
 
 cleanup
