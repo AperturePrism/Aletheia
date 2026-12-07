@@ -42,10 +42,23 @@ class Usage:
 
     @classmethod
     def from_response(cls, u: dict) -> Usage:
+        """从渠道返回的 usage 解析用量。
+
+        **推理 token 有两种报法**，都要认：
+        · 标准 OpenAI 形态：`completion_tokens_details.reasoning_tokens`
+        · 顶层字段形态：不少聚合渠道（含 TraeWork2API）直接给 `reasoning_tokens`
+
+        只认前者会让推理型渠道的 `reasoning_tokens` **恒为 0** ——
+        而推理 token 占基线 78–89%（I12 实测），记错这一项，
+        成本分析会得出完全相反的结论（"推理没开销，关掉它没收益"）。
+        两个字段都存在时取非零的那个。
+        """
+        nested = u.get("completion_tokens_details", {}).get("reasoning_tokens", 0)
+        top = u.get("reasoning_tokens", 0)
         return cls(
             prompt_tokens=u.get("prompt_tokens", 0),
             completion_tokens=u.get("completion_tokens", 0),
-            reasoning_tokens=u.get("completion_tokens_details", {}).get("reasoning_tokens", 0),
+            reasoning_tokens=top or nested or 0,
             total_tokens=u.get("total_tokens", 0),
         )
 

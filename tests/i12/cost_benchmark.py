@@ -92,6 +92,27 @@ TASKS: dict[str, list[str]] = {
 WEIGHTS = {"planning": 1, "analysis": 2, "parse_assist": 4, "rank": 4}
 
 
+def _is_transient_upstream(exc: Exception) -> bool:
+    """上游瞬时故障（网关抖动）判定 —— 可重试的错误。
+
+    只认 502/503/504 与连接重置这类**瞬时**信号；
+    400（参数不被支持）/ 401（凭据错）/ 404（模型不存在）**不重试** ——
+    那是配置错误，重试只会掩盖它。
+    """
+    text = str(exc)
+    return any(
+        marker in text
+        for marker in (
+            "HTTP Error 502",
+            "HTTP Error 503",
+            "HTTP Error 504",
+            "RemoteDisconnected",
+            "Connection reset",
+            "timed out",
+        )
+    )
+
+
 def build_workload(variants_per_tier: int) -> list[tuple[str, str]]:
     """按权重展开任务负载（tier, prompt）。"""
     work: list[tuple[str, str]] = []
@@ -123,17 +144,30 @@ def run_config(
 
     t0 = time.monotonic()
     errors = 0
+    retried = 0
     for tier, prompt in work:
         model = tiers.get(tier, tiers["default"])
         extras = (tier_extras or {}).get(model)
-        try:
-            by_tier_provider[tier].chat(
-                prompt, model=model, max_tokens=mt.get(tier, 2048), extras=extras
-            )
-        except Exception as exc:  # noqa: BLE001 —— 基准须容忍单次失败并计数
-            errors += 1
-            print(f"  [{name}] {tier}/{model} 调用失败: {exc}", file=sys.stderr)
-            time.sleep(2)
+        # 上游瞬时错误（502/503/504 网关抖动）重试几次：
+        # 否则一次抖动就会**少一条样本**，让该配置的成本被低估、
+        # 降幅被高估 —— 而这种偏差在报告里看不出来。
+        # （Provider 自身刻意不重试 5xx，那是"不掩盖根因"的运行时策略；
+        #   这里是**测量仪器**，重试是测量方法的一部分。）
+        for attempt in range(3):
+            try:
+                by_tier_provider[tier].chat(
+                    prompt, model=model, max_tokens=mt.get(tier, 2048), extras=extras
+                )
+                break
+            except Exception as exc:  # noqa: BLE001 —— 基准须容忍单次失败并计数
+                if attempt < 2 and _is_transient_upstream(exc):
+                    retried += 1
+                    time.sleep(2 * (attempt + 1))
+                    continue
+                errors += 1
+                print(f"  [{name}] {tier}/{model} 调用失败: {exc}", file=sys.stderr)
+                time.sleep(2)
+                break
     elapsed = time.monotonic() - t0
 
     all_entries = [e for led in ledgers.values() for e in led.entries]
@@ -153,6 +187,7 @@ def run_config(
         "config": name,
         "calls": len(work),
         "errors": errors,
+        "transient_retries": retried,
         "elapsed_s": round(elapsed, 1),
         "total_tokens": sum(e.usage.total_tokens for e in all_entries),
         "reasoning_tokens": reasoning,
@@ -188,15 +223,34 @@ def _money(runs: dict[str, dict], pricing: Pricing | None) -> dict:
             k: {m: round(c, 6) for m, c in v.by_model.items()} for k, v in breakdowns.items()
         },
     }
+    # ★ 有失败调用的配置**不可比**：少一条样本 = 少一份成本，
+    #   而降幅是"相对基线少花多少"—— 分母偏小会让降幅**偏大**。
+    #   实测见过：某配置 55 次调用失败 22 次（整档位全灭），
+    #   货币降幅显示 70.1% —— 那是被失败"省"出来的，不是降本。
+    #   因此：**有失败的配置不参与达标判定**，并在报告里标 `comparable: false`。
+    out["errors"] = {k: int(runs[k].get("errors", 0)) for k in breakdowns}
+    comparable = {name: out["errors"].get(name, 0) == 0 for name in breakdowns}
+    baseline_ok = comparable.get("single_model", False)
     for name in ("tiered", "optimized", "tiered_reasoning_off"):
         if name in breakdowns:
-            out[f"money_drop_pct_{name}"] = round(
-                reduction_ratio(baseline, breakdowns[name]) * 100, 2
+            ok = baseline_ok and comparable.get(name, False)
+            out[f"money_drop_pct_{name}"] = (
+                round(reduction_ratio(baseline, breakdowns[name]) * 100, 2) if ok else None
             )
+    out["comparable"] = comparable
+    out["all_configs_clean"] = all(comparable.values())
+
+    # 注意用 `or -1` 而不是 `.get(k, -1)`：不可比的配置其值是 **None**（键存在），
+    # `.get` 的默认值只在**键不存在**时生效 → `None >= 60.0` 会直接抛 TypeError
+    # （实测踩过：整个跑了 25 分钟的报告在最后一步崩掉，数据全丢）。
+    def _drop(name: str) -> float:
+        value = out.get(f"money_drop_pct_{name}")
+        return value if isinstance(value, (int, float)) else -1.0
+
     out["dod2_pass_60pct_money"] = bool(
-        out.get("money_drop_pct_optimized", -1) >= 60.0
-        or out.get("money_drop_pct_tiered", -1) >= 60.0
-        or out.get("money_drop_pct_tiered_reasoning_off", -1) >= 60.0
+        _drop("optimized") >= 60.0
+        or _drop("tiered") >= 60.0
+        or _drop("tiered_reasoning_off") >= 60.0
     )
     return out
 
@@ -215,6 +269,33 @@ def main() -> int:
         action="store_true",
         help="跳过货币口径核算（只出 token 口径结果）",
     )
+    # ---- 换渠道 / 换模型时的参数化 ----
+    # 为什么要有这些开关：不同渠道暴露的模型 id 与默认路由表（DEFAULT_TIERS）
+    # 不同。基准的价值是**配置之间的对比**，不是某几个特定模型 ——
+    # 所以"跑哪个模型"必须是参数，不能写死在代码里。
+    ap.add_argument("--heavy-model", default=HEAVY, help="单一前沿模型配置（全量走它）")
+    ap.add_argument(
+        "--tiers-json",
+        default=None,
+        help="分级路由的档位→模型映射（JSON），如 "
+        '{"planning":"x","analysis":"x","parse_assist":"y","rank":"z","default":"y"}',
+    )
+    ap.add_argument(
+        "--optimized-rank-model",
+        default="deepseek-flash",
+        help="优化路由里 rank 档改用的模型",
+    )
+    ap.add_argument(
+        "--extras-json",
+        default=None,
+        help='推理控制参数（按模型分组，JSON），如 {"model-a":{"reasoning_effort":"none"}}',
+    )
+    ap.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="报告输出路径（默认 tests/i12/last_run.json）",
+    )
     args = ap.parse_args()
     if not os.environ.get("ALETHEIA_LLM_KEY"):
         print("ALETHEIA_LLM_KEY 未设置", file=sys.stderr)
@@ -224,25 +305,35 @@ def main() -> int:
     work = build_workload(variants)
     print(f"任务负载：{len(work)} 调用/配置（变体 {variants}，权重 {WEIGHTS}）")
 
-    single = {**dict.fromkeys(WEIGHTS, HEAVY), "default": HEAVY}  # 配置 A：全走重档
+    tiers = dict(DEFAULT_TIERS)
+    if args.tiers_json:
+        tiers.update(json.loads(args.tiers_json))
+    extras_map = dict(DEFAULT_TIER_EXTRAS)
+    if args.extras_json:
+        extras_map.update(json.loads(args.extras_json))
+
+    single = {
+        **dict.fromkeys(WEIGHTS, args.heavy_model),
+        "default": args.heavy_model,
+    }  # 配置 A：全走重档
     # rank 档 512 会被轻档模型的推理 token 耗尽（试跑实测），统一放宽到 1024
     # —— 两配置用同一 max_tokens 表，对比口径一致。
     mt = {"planning": 4096, "analysis": 2048, "parse_assist": 1024, "rank": 1024, "default": 2048}
-    r_a = run_config(f"single-{HEAVY}", single, work, mt)
-    r_b = run_config("tiered-router", dict(DEFAULT_TIERS), work, mt)
+    r_a = run_config(f"single-{args.heavy_model}", single, work, mt)
+    r_b = run_config("tiered-router", dict(tiers), work, mt)
     optimized = {
-        **dict(DEFAULT_TIERS),
-        "rank": "deepseek-flash",
+        **tiers,
+        "rank": args.optimized_rank_model,
     }  # 实测调优：flash-lite 的 reasoning 开销抵消轻档优势
     r_c = run_config("optimized-router", optimized, work, mt)
     # 配置 D：分级路由 + 机械档位关推理（probe_reasoning_control.py 实测
     # 渠道支持）—— 机械任务质量不依赖推理，关掉是纯收益。
     r_d = run_config(
         "tiered-reasoning-off",
-        dict(DEFAULT_TIERS),
+        dict(tiers),
         work,
         mt,
-        tier_extras=dict(DEFAULT_TIER_EXTRAS),
+        tier_extras=dict(extras_map),
     )
 
     def drop_pct(r: dict) -> float:
@@ -261,6 +352,18 @@ def main() -> int:
     }
 
     report = {
+        # 复现所需：跑的是哪个渠道、哪套模型映射 —— 数字离开这三行就没法核对
+        "channel": {
+            "base_url": BASE,
+            # ★ 绝不记 key（`os.environ` 里的凭据不进报告、不进仓库）
+            "api_key_in_report": False,
+        },
+        "routing": {
+            "heavy_model": args.heavy_model,
+            "tiers": dict(tiers),
+            "optimized_rank_model": args.optimized_rank_model,
+            "reasoning_extras": dict(extras_map),
+        },
         "workload": {"variants": variants, "weights": WEIGHTS, "calls_per_config": len(work)},
         "single_model": r_a,
         "tiered": r_b,
@@ -269,17 +372,36 @@ def main() -> int:
         "token_drop_pct_tiered": drop_pct(r_b),
         "token_drop_pct_optimized": drop_pct(r_c),
         "token_drop_pct_reasoning_off": drop_pct(r_d),
+        # `dod2_pass_60pct` 是**历史字段名**（token 口径），保留以兼容旧报告；
+        # 主判据是货币口径 → `money.dod2_pass_60pct_money`。
         "dod2_pass_60pct": drop_pct(r_d) >= 60.0,
+        "dod2_pass_60pct_token": drop_pct(r_d) >= 60.0,
         "note": "token 口径是货币成本降幅的下界估计（轻档单价通常更低）；货币口径见 money 段",
-        "money": _money(runs, pricing),
+        "money": None,  # 占位：下面算出后回填
     }
     # 账本对象不能进 JSON
     for r in runs.values():
         r.pop("_ledger", None)
-    out = Path(__file__).with_name("last_run.json")
+
+    # ★ 派生段（货币口径）**先算再落盘**，但派生段崩了**不能丢原始数据**：
+    #   实测踩过 —— 报告组装最后一步抛异常，25 分钟的原始数据一起没了。
+    #   所以：先算派生段（失败则记进报告），再写盘，最后再抛。
+    try:
+        report["money"] = _money(runs, pricing)
+    except Exception as exc:  # noqa: BLE001 —— 派生段失败不得吞掉原始数据
+        report["money"] = {
+            "error": f"{type(exc).__name__}: {exc}",
+            "dod2_pass_60pct_money": False,
+            "note": "货币口径核算失败 —— 原始 token 账目仍然有效，但**不得**据此宣称达标",
+        }
+
+    out = args.out or Path(__file__).with_name("last_run.json")
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     print(f"\n报告已写入 {out}")
+    if isinstance(report["money"], dict) and report["money"].get("error"):
+        print(f"\n货币口径核算失败：{report['money']['error']}", file=sys.stderr)
+        return 1
     return 0
 
 

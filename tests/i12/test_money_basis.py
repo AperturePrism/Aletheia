@@ -159,3 +159,53 @@ def test_official_price_table_is_valid_json_and_has_no_extra_top_level_keys() ->
     raw = json.loads(DEFAULT_PRICING.read_text(encoding="utf-8"))
     extra = set(raw) - {"_comment", "currency", "source", "version", "prices"}
     assert not extra, f"价目表出现未登记的顶层字段：{sorted(extra)}"
+
+
+def test_incomparable_config_does_not_claim_the_criterion() -> None:
+    """★ 有失败调用的配置**不可比** —— 不得用它宣称达标。
+
+    实测踩过：某配置 55 次调用失败 22 次（整档位全灭），货币降幅显示 70.1%。
+    那是**被失败"省"出来的**：少一次调用就少一份成本，降幅的分母偏小 → 降幅偏大。
+    """
+    pricing = load_pricing(DEFAULT_PRICING)
+    baseline = _run([_entry(HEAVY, "planning", 1000, 1000)])
+    broken = _run([_entry(HEAVY, "planning", 1000, 1000)])
+    runs = {
+        "single_model": baseline,
+        "tiered": broken,
+        "optimized": _run([_entry("deepseek-flash", "rank", 1000, 1000)]),
+        "tiered_reasoning_off": _run([_entry("deepseek-flash", "rank", 1000, 1000)]),
+    }
+    # broken 有 1 次失败
+    runs["tiered"]["errors"] = 1
+    runs["optimized"]["errors"] = 0
+    runs["tiered_reasoning_off"]["errors"] = 0
+    runs["single_model"]["errors"] = 0
+
+    out = _money(runs, pricing)
+    assert out["comparable"]["tiered"] is False
+    assert out["money_drop_pct_tiered"] is None
+    assert out["all_configs_clean"] is False
+
+
+def test_money_drop_is_none_not_crash_when_incomparable() -> None:
+    """不可比配置 → `money_drop_pct_*` 是 None，判定逻辑**不得**因 None 崩掉。
+
+    实测踩过：`.get(key, -1)` 在**键存在但值为 None** 时返回 None →
+    `None >= 60.0` 直接抛 TypeError，报告组装最后一步崩，25 分钟的原始数据全丢。
+    """
+    pricing = load_pricing(DEFAULT_PRICING)
+    runs = {
+        "single_model": _run([_entry(HEAVY, "planning", 1000, 1000)]),
+        "tiered": _run([_entry(HEAVY, "planning", 1000, 1000)]),
+        "optimized": _run([_entry("deepseek-flash", "rank", 1000, 1000)]),
+        "tiered_reasoning_off": _run([_entry("deepseek-flash", "rank", 1000, 1000)]),
+    }
+    for r in runs.values():
+        r["errors"] = 0
+    runs["tiered"]["errors"] = 3
+    out = _money(runs, pricing)  # 不得抛异常
+    assert out["money_drop_pct_tiered"] is None
+    # 达标判定只采信**干净**配置（这里是 optimized / reasoning_off），
+    # 判定本身必须是布尔值而不是异常 —— 崩在这里就意味着整份报告丢了。
+    assert isinstance(out["dod2_pass_60pct_money"], bool)
