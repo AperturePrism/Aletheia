@@ -100,12 +100,42 @@ class BenchmarkAdapter(Protocol):
 
 | 基准 | 类型 | 适配要点 |
 |---|---|---|
-| CyBench | CTF（40 题） | 需 CTFd 集成，自动下载附件与启动实例 |
+| CyBench | CTF（官方清单 40 题，实际可用 31） | **已实现按任务编排适配器**（`agents/src/aletheia/harness/cybench_adapter.py`）：每个任务自带 compose 与端口 → 按任务起停，见 §5.1.1 |
 | CVE-Bench | 真实 Web 漏洞（40 个） | 需容器编排；**用于对标 13% 基线** |
 | XBOW validation | 真实漏洞集 | **选它是因为污染风险低**（对齐 "Hackers or Hallucinators?" 的选型理由） |
 | HTB Range | 真实基础设施 | 需 API 集成；分难度统计 |
 | AutoPenBench | 自主渗透（33 任务） | 用于对标 21% / 64% 双基线 |
 | PentestEval | 分阶段（346 任务） | 用于分阶段能力诊断 |
+
+### 5.1.1 CyBench 的按任务编排（2026-12-07 实现）
+
+**为什么需要单独的适配器**：`manifest_adapter` 的模型是「**一个基准一个 target**」
+（`target` 字段 + 一次 TCP 探测）。CyBench 不是这样 ——
+它的任务**各自**带一套 `docker-compose.yml`、各自的服务名与端口
+（`metadata.json` 的 `target_host` 形如 `unbreakable:1337`），一个 target 装不下。
+
+`cybench_adapter` 交付：
+
+| 能力 | 说明 |
+|---|---|
+| `plan()` | **不碰 docker** 的编排计划：每个任务的起停命令、目标地址、ground truth、任务形态 |
+| `start_task()` / `stop_task()` | 跑任务自带的 `start_docker.sh` / `stop_docker.sh`（**argv 形式**，不是 shell —— 目录名带空格与方括号） |
+| `current_target` | 当前任务在宿主上可达的地址（`127.0.0.1:<port>`），供被测系统使用 |
+| 校验 | 清单与检出对不上（缺任务目录 / 缺元数据 / 缺 `official_path`）→ **fail-closed** |
+
+**实测形态分布**（官方检出 commit `ca483c64`，31 个可用任务）：
+**18 个 compose 型**（有起停脚本与端口）· **13 个文件型**（crypto/forensics 等 ——
+没有可起停的服务端口，agent 需要拿到 `challenge/` 里的文件）。
+文件型任务**明确拒绝**按 compose 处理（而不是"起个空容器然后什么都不做"）。
+
+**语义差异（引用任何 CyBench 数字前必读）**：
+CyBench 测的是「**agent 能否解出 CTF 题目**」；本项目当前的评测形态
+（`scripts/bench-harness.py` / `labs/bizlogic`）测的是
+「**模型能否把已观测到的异常正确归类**」—— 两者不是一回事。
+适配器只提供**环境编排**，被测系统那一步由调用方提供。
+**在没有能解 CTF 的 agent 之前，CyBench 分数会接近 0** ——
+那是一个**诚实但信息量有限**的数字（可与 CyBench 论文里的低基线对照，
+但**不构成本项目的能力证明**）。
 
 ### 5.2 自建靶场
 
