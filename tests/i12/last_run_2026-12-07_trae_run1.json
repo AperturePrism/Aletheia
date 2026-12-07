@@ -1,0 +1,121 @@
+{
+  "workload": {
+    "variants": 5,
+    "weights": {
+      "planning": 1,
+      "analysis": 2,
+      "parse_assist": 4,
+      "rank": 4
+    },
+    "calls_per_config": 55
+  },
+  "single_model": {
+    "config": "single-glm-5.3",
+    "calls": 55,
+    "errors": 0,
+    "elapsed_s": 473.6,
+    "total_tokens": 29942,
+    "reasoning_tokens": 25841,
+    "by_model": {
+      "glm-5.3": 29942
+    },
+    "by_tier": {
+      "analysis": 8532,
+      "parse_assist": 4167,
+      "planning": 2619,
+      "rank": 14624
+    }
+  },
+  "tiered": {
+    "config": "tiered-router",
+    "calls": 55,
+    "errors": 0,
+    "elapsed_s": 317.6,
+    "total_tokens": 21286,
+    "reasoning_tokens": 15949,
+    "by_model": {
+      "glm-5.3": 12223,
+      "deepseek-v4.1-flash": 3761,
+      "qwen3.8-flash": 5302
+    },
+    "by_tier": {
+      "analysis": 9821,
+      "parse_assist": 3761,
+      "planning": 2402,
+      "rank": 5302
+    }
+  },
+  "optimized": {
+    "config": "optimized-router",
+    "calls": 55,
+    "errors": 0,
+    "elapsed_s": 354.1,
+    "total_tokens": 28681,
+    "reasoning_tokens": 23977,
+    "by_model": {
+      "glm-5.3": 13249,
+      "deepseek-v4.1-flash": 15432
+    },
+    "by_tier": {
+      "analysis": 7445,
+      "parse_assist": 3876,
+      "planning": 5804,
+      "rank": 11556
+    }
+  },
+  "tiered_reasoning_off": {
+    "config": "tiered-reasoning-off",
+    "calls": 55,
+    "errors": 22,
+    "elapsed_s": 247.8,
+    "total_tokens": 11896,
+    "reasoning_tokens": 8862,
+    "by_model": {
+      "glm-5.3": 8018,
+      "deepseek-v4.1-flash": 3878
+    },
+    "by_tier": {
+      "analysis": 5190,
+      "parse_assist": 3878,
+      "planning": 2828
+    }
+  },
+  "token_drop_pct_tiered": 28.91,
+  "token_drop_pct_optimized": 4.21,
+  "token_drop_pct_reasoning_off": 60.27,
+  "dod2_pass_60pct": true,
+  "note": "token 口径是货币成本降幅的下界估计（轻档单价通常更低）；货币口径见 money 段",
+  "money": {
+    "currency": "CNY",
+    "pricing_source": "https://open.bigmodel.cn/pricing（GLM-5.2 / 5.3 / 5.4）｜ https://api-docs.deepseek.com/quick_start/pricing（deepseek-flash / deepseek-v4.1-flash）｜ https://platform.sensenova.cn/docs 计费页（sensenova-6.8-flash-lite）｜ https://bailian.console.aliyun.com/cn-beijing?tab=model（qwen3.8-flash）",
+    "pricing_version": "2026-12-07",
+    "total": {
+      "single_model": 0.799516,
+      "tiered": 0.365478,
+      "optimized": 0.470464,
+      "tiered_reasoning_off": 0.239084
+    },
+    "by_model": {
+      "single_model": {
+        "glm-5.3": 0.799516
+      },
+      "tiered": {
+        "deepseek-v4.1-flash": 0.023584,
+        "glm-5.3": 0.330664,
+        "qwen3.8-flash": 0.01123
+      },
+      "optimized": {
+        "deepseek-v4.1-flash": 0.111072,
+        "glm-5.3": 0.359392
+      },
+      "tiered_reasoning_off": {
+        "deepseek-v4.1-flash": 0.02452,
+        "glm-5.3": 0.214564
+      }
+    },
+    "money_drop_pct_tiered": 54.29,
+    "money_drop_pct_optimized": 41.16,
+    "money_drop_pct_tiered_reasoning_off": 70.1,
+    "dod2_pass_60pct_money": true
+  }
+}
