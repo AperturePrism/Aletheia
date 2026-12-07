@@ -59,6 +59,12 @@ data/
 logs/
 *.log
 
+# ---- 公开基准的 ground truth（官方答案，不入库）----
+# benchmarks/cybench/tasks.json 由 benchmarks/cybench/build_tasks.py 从官方检出生成，
+# 内含官方任务的标准答案。一旦入库，答案就从「从官方取得」变成「我们声称的」。
+# 复现靠 manifest 里的 version(commit sha) + source(URL@sha) 追溯。
+benchmarks/cybench/tasks.json
+
 # ---- Q8 稳定性 harness 运行产物 ----
 # last_run/ 每次运行重建；其中 probe_key.hex 是一次性 Ed25519 私钥，
 # timeseries.csv / last_run.json 是被测系统的运行采样与判定摘要。
