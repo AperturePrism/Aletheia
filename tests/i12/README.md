@@ -42,6 +42,42 @@ ALETHEIA_LLM_KEY=... python tests/i12/cost_benchmark.py [--small]
    本就不大，救不动总账；
 4. `reasoning_effort=low` 实测无效（371→372）。
 
+## 货币口径（DoD② 主判据，≥60%）
+
+**主判据 = 货币口径降幅 ≥60%**（`docs/decisions/DEC-2026-11-03-i12-cost-basis.md`）。
+token 口径只是货币降幅的**下界估计**，不能当主判据用。
+
+### 价目表：厂商官方价（不是渠道价）
+
+`agents/src/aletheia/providers/pricing.official.json` —— 厂商公开标价，单位 CNY/百万 token，
+版本 `2026-12-07`：
+
+| 模型 | 输入 | 输出 | 出处 |
+|---|---|---|---|
+| `glm-5.2` | ¥8（缓存命中 ¥2） | ¥28 | 智谱 BigModel 官方价 |
+| `deepseek-flash` | ¥2（缓存命中 ¥0.04） | ¥8 | DeepSeek 官方价（**高峰档**；非高峰为一半） |
+| `sensenova-6.8-flash-lite` | ¥15 | ¥90 | 商汤官方价 |
+
+**为什么用官方价而不是渠道价**：当前渠道（商汤日日新 token 平台）处于公测免费期，
+按渠道价算会得到「降本 100%」这种没有意义的数字；厂商公开标价是跨渠道、跨时间可比的基准。
+**取保守档**（DeepSeek 用高峰价、缓存命中不单列）→ 结论偏保守，不会虚报降幅。
+
+### 跑法
+
+```bash
+ALETHEIA_LLM_KEY=... python tests/i12/cost_benchmark.py            # 默认用官方价目表
+ALETHEIA_LLM_KEY=... python tests/i12/cost_benchmark.py --pricing <你的价目表.json>
+ALETHEIA_LLM_KEY=... python tests/i12/cost_benchmark.py --no-pricing  # 只出 token 口径
+```
+
+产出在 `last_run.json` 的 `money` 段：`total`（各配置货币成本）、`by_model`、
+`money_drop_pct_*`（相对基线的货币降幅）、`dod2_pass_60pct_money`。
+
+**缺价模型 → 直接报错**，不做部分核算（部分核算的总额偏小，却看起来像个完整数字）。
+新增档位模型却忘了报价 → `tests/i12/test_money_basis.py` 立刻红。
+
+---
+
 ## DoD② 的达成路径
 
 | 路径 | 依据 | 依赖 |

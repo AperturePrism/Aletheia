@@ -1,0 +1,37 @@
+{
+  "_comment": [
+    "**官方价目表**（厂商公开标价，非渠道报价）。用途：让 I12 DoD② 的货币口径核算",
+    "（主判据 = 货币口径降幅 ≥60%）有一个**可复核、与渠道促销无关**的基准。",
+    "",
+    "为什么用官方价而不是渠道价：当前渠道（商汤日日新 token 平台）处于公测免费期，",
+    "按渠道价算会得到「降本 100%」这种没有意义的数字；厂商公开标价是跨渠道、",
+    "跨时间可比的唯一基准。渠道实际单价若与官方价不同，须另存一张表重算（不覆盖本表）。",
+    "",
+    "计价口径：每百万 token，单位 CNY。",
+    "  · prompt_per_mtok   = 未缓存输入单价（缓存命中更便宜，本表未单列，见 note）",
+    "  · completion_per_mtok = 输出单价（推理 token 是输出的子集，不重复计价）",
+    "",
+    "取价时点：2026-12-07。官方价会调整，改价请更新 version 与 source 后重算，",
+    "不要就地改数字 —— 价目表的版本号本身就是结论的一部分（M9 §2 可复现性清单）。"
+  ],
+  "currency": "CNY",
+  "source": "https://open.bigmodel.cn/pricing（GLM-5.2）｜ https://api-docs.deepseek.com/quick_start/pricing（deepseek-flash）｜ https://platform.sensenova.cn/docs 计费页（sensenova-6.8-flash-lite）",
+  "version": "2026-12-07",
+  "prices": {
+    "glm-5.2": {
+      "prompt_per_mtok": 8.0,
+      "completion_per_mtok": 28.0,
+      "note": "智谱 BigModel 官方价：输入未缓存 ¥8 / 缓存命中 ¥2 / 输出 ¥28（美元口径 $1.40 / $0.26 / $4.40）。本表按未缓存价计 —— 偏高估算，对降幅结论保守。"
+    },
+    "deepseek-flash": {
+      "prompt_per_mtok": 2.0,
+      "completion_per_mtok": 8.0,
+      "note": "DeepSeek 官方价（模型版本 DeepSeek-V4.1-Flash-1017）**高峰档**：输入未命中 ¥2 / 缓存命中 ¥0.04 / 输出 ¥8；非高峰为一半（¥1 / ¥0.02 / ¥4）。本表按高峰档计 —— 对降幅结论保守（高峰价使轻档更贵、降幅更小）。缓存命中未单列，同样偏高估算。"
+    },
+    "sensenova-6.8-flash-lite": {
+      "prompt_per_mtok": 15.0,
+      "completion_per_mtok": 90.0,
+      "note": "商汤官方价：输入 ¥15 / 输出 ¥90（2026-08-11 Preview 发布价）。全球版 token.sensenova.ai 公测期免费，此处按中国区公开标价计。"
+    }
+  }
+}
