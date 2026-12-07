@@ -1,0 +1,91 @@
+{
+  "result": "FAIL",
+  "duration_s": 514799,
+  "warmup_s": 600,
+  "samples": 16745,
+  "steady_samples": 16725,
+  "crashes": 0,
+  "probe_failures": 28,
+  "rss_sample_failures": 0,
+  "fp_rss_growth_pct": -81.9,
+  "ad_rss_growth_pct": -58.25,
+  "thresholds": {
+    "rss_growth_pct": 5.0,
+    "crashes": 0,
+    "probe_failures": 0,
+    "rss_sample_failures": 0
+  },
+  "window": {
+    "start": "2026-11-13T15:56:31Z",
+    "end": "2026-11-19T14:56:30Z",
+    "done_marker": true,
+    "abort_marker": null,
+    "sampled_pids": "sampled_pids fp=33 ad=73",
+    "fail_timestamps": [
+      "2026-11-17T05:54:00Z",
+      "2026-11-17T06:04:59Z",
+      "2026-11-17T06:07:27Z",
+      "2026-11-17T06:10:23Z",
+      "2026-11-17T06:13:21Z",
+      "2026-11-17T06:15:30Z",
+      "2026-11-17T06:19:01Z",
+      "2026-11-17T06:21:31Z",
+      "2026-11-17T06:24:01Z",
+      "2026-11-17T06:26:00Z",
+      "2026-11-17T06:33:21Z",
+      "2026-11-17T06:39:00Z",
+      "2026-11-17T06:45:15Z",
+      "2026-11-17T06:49:14Z",
+      "2026-11-17T06:52:11Z",
+      "2026-11-17T06:54:36Z",
+      "2026-11-17T06:57:25Z",
+      "2026-11-17T07:04:46Z",
+      "2026-11-17T07:09:21Z",
+      "2026-11-17T07:12:57Z",
+      "2026-11-17T07:20:32Z",
+      "2026-11-17T07:23:22Z",
+      "2026-11-17T07:25:54Z",
+      "2026-11-17T07:29:33Z",
+      "2026-11-17T07:33:20Z",
+      "2026-11-17T07:48:23Z",
+      "2026-11-17T07:52:23Z",
+      "2026-11-17T07:55:46Z"
+    ]
+  },
+  "criteria": {
+    "crash_zero": {
+      "status": "PASS",
+      "evidence": [
+        "CSV 无中止标记",
+        "宿主窗口内重启次数：0",
+        "容器 RestartCount：0"
+      ]
+    },
+    "probe_failures_zero": {
+      "status": "FAIL",
+      "value": 28
+    },
+    "rss_growth_under_5pct": {
+      "status": "PASS",
+      "fp_pct": -81.9,
+      "ad_pct": -58.25
+    },
+    "rss_sample_failures_zero": {
+      "status": "PASS",
+      "value": 0
+    }
+  },
+  "build": {
+    "ref": "aleth-stability v2 构建（alethd-v2 2026-11-13 23:55 CST + focalplane_new.py / arbiter_new.py / execverifier_new.py / patterns_new.py 2026-11-13 23:51 CST）",
+    "source": "NAS Binbim-Nas（10.40.23.191）: /root/aleth-stability/work/probes_143h_v2.csv；2026-12-07 经 ssh 取回，md5 0d19daa72d4a4e08f440bbe9a5416454",
+    "container_started_at": "2026-11-13T15:51:35Z",
+    "container_finished_at": "2026-12-04T05:35:18Z",
+    "notes": [
+      "宿主重启核实：NAS 的 last -x reboot 显示 2026-11-08 23:05 CST 那次启动持续到 2026-12-04 13:29 CST —— 本运行窗口（2026-11-13T15:56:31Z ~ 2026-11-19T14:56:30Z）落在同一次启动内，窗口内重启 0 次。",
+      "容器 RestartCount=0，StartedAt=2026-11-13T15:51:35Z（早于窗口起点 15:56:31Z），FinishedAt=2026-12-04T05:35:18Z（NAS 整机重启导致，ExitCode 255，非崩溃）。",
+      "★ 本轮存在 28 轮探针失败，全部集中在 2026-11-17T05:54:00Z ~ 07:55:46Z（约 2 小时 1 分）一个连续窗口内，前后各约 4 天无失败。",
+      "根因未定位（登记为开放项，见 docs/iterations/I12-自检报告.md §6.2）：容器未重启、窗口内无重新部署（/root/aleth-stability 下无该时间段被修改的文件）、容器 stdout 未被采集（alethd.log / focalplane.log 停更于 2026-11-13），因此事故未留下诊断工件。",
+      "采样 PID（第一行元信息）：fp=33 ad=73。"
+    ]
+  }
+}
