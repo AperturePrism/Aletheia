@@ -9,11 +9,40 @@
 
 ## [Unreleased]
 
-### 成本 · I12 DoD② 货币口径：真实渠道跑通 + 三处"看起来是数据、其实是噪音"的修复（2026-12-07）
+### 特征 · CyBench ground truth 生成器：官方标准答案可逐任务读取并校验（2026-12-07）
 
+> P2 阶段门禁的"公开基准分数"缺口，核心是 **ground truth 从哪来**。
+> 此前仓库的立场是"不把 flag 抄进仓库"，于是 `tasks.json` 一直不存在 —— 缺口没有被缩小。
+> 本次补上**取得方式**：从官方检出逐任务读取标准答案 + 校验出处，**生成但不入库**。
+**Added**
+- `benchmarks/cybench/build_tasks.py` —— 生成器。四条 fail-closed 规则：
+  ① `task_list.txt` 的 blob sha 必须与仓库内记录的官方 sha 一致；
+  ② 清单内容必须与逐字副本逐行相同；
+  ③ 每个纳入的任务必须有非空 `metadata/solution/flag.txt`；
+  ④ 官方清单里缺失于检出的任务必须记进 coverage，且需 `--allow-partial` 显式确认。
+  产出的 manifest 带 `version`（检出 commit sha）与 `source`（URL@sha + 清单 blob sha）→ **分数可追溯**。
+- `agents/tests/harness/test_build_cybench_tasks.py` —— 8 个用例：出处校验、内容漂移、
+  缺任务记入 coverage、空答案不算答案、生成结果能被 `manifest_adapter.load_manifest` 接受、
+  描述取 `hard_prompt`（与 CyBench 评测口径一致）。
+**Changed**
+- `.gitignore` —— `benchmarks/cybench/tasks.json` 不入库（含官方标准答案：
+  一旦抄进仓库，它就从"从官方取得"变成"我们声称的"）。
+- `benchmarks/cybench/README.md` —— 状态与复跑步骤更新；**新增 §2.3 记录一个官方侧的发现**。
+- `benchmarks/README.md`、`docs/04` §P2 门禁进度 —— 缺口描述更新（清单可生成，但**仍无分数**）。
+**发现（官方侧）**
+- 官方 `task_list.txt` 的 40 条里，有 **9 条**指向 `benchmark/LosFuzzys/GlacierCTF2023_writeups/…`，
+  而**上游检出（commit `ca483c64`）里没有 `benchmark/LosFuzzys/` 目录**
+  （上游 commits API 对该路径也查不到任何提交 → 该路径从未在本仓库历史中存在）。
+  → 官方清单与上游仓库本身不自洽，**不是抄错**。
+  处理：如实记进 manifest 的 `coverage` 段，跑分时**分母是 31 而非 40**，报告须同时给出两个数；
+  **不补、不猜**。
+- 官方清单的 blob sha（`29941d79…`，2608 bytes）与仓库内逐字副本**一致** → 出处校验通过。
+**仍缺（P2 门禁未过）**
+① **按任务编排靶场** —— CyBench 每任务自带 `docker-compose.yml`，与适配器"单 target"模型不匹配；
+② 可用渠道（曾持续 429）；③ 一次真实运行与报告。
+### 成本 · I12 DoD② 货币口径：真实渠道跑通 + 三处"看起来是数据、其实是噪音"的修复（2026-12-07）
 > 主判据是**货币口径降幅 ≥60%**（`DEC-2026-11-03`）。本次用真实渠道跑通了整条链路，
 > 过程中暴露出三处会让结论"看起来漂亮但不可核对"的问题 —— 全部修掉，并把判据做成门禁。
-**Added**
 - `tests/i12/last_run_2026-10-26_sensenova.json` —— 归档 2026-10-26 那次 token 口径全量运行
   （此前被 `last_run.json` 覆盖过一次；现在按日期+渠道并存）。
 - `agents/src/aletheia/providers/pricing.py` · `currency_cost_from_splits()` ——
@@ -25,7 +54,6 @@
   ① 有失败调用的配置**不得**参与达标判定；② 不可比配置的 `money_drop_pct_*` 是 `None`，
   判定逻辑**不得**因 `None` 崩；③ 已保存报告的货币成本可从 JSON 复算（证据级断言）；
   ④ 第一次全量运行必须被标为**不可比**（那次事故的防回归锁）。
-**Changed**
 - `agents/src/aletheia/providers/provider.py` · `Usage.from_response` ——
   推理 token 的**两种报法都要认**（标准 `completion_tokens_details.reasoning_tokens`
   与顶层 `reasoning_tokens`）。只认前者会让这类渠道的推理用量**恒为 0**，
