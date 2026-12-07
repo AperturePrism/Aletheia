@@ -252,6 +252,21 @@ def _money(runs: dict[str, dict], pricing: Pricing | None) -> dict:
     out["comparable"] = comparable
     out["all_configs_clean"] = all(comparable.values())
 
+    # ★ 降幅天花板：把"轻档全部免费"当作极限时的降幅。
+    #   这条诊断回答的是「为什么够不到 60%」—— 不可约的部分是
+    #   **基线也用到的那些模型**（本项目里就是重档 flagship）：
+    #   重档占 27% 权重却贡献了基线的大部分成本 → 降幅有结构性上限，
+    #   剩下的差距要么靠"轻档更便宜"，要么靠 I13 把重档也换掉。
+    baseline_models = set(breakdowns["single_model"].by_model)
+    for name, bd in breakdowns.items():
+        if name == "single_model" or not comparable.get(name) or not comparable.get("single_model"):
+            out.setdefault("money_drop_ceiling_pct", {})[name] = None
+            continue
+        irreducible = sum(c for m, c in bd.by_model.items() if m in baseline_models)
+        out.setdefault("money_drop_ceiling_pct", {})[name] = round(
+            (1 - irreducible / baseline.total) * 100, 2
+        )
+
     # 注意用 `or -1` 而不是 `.get(k, -1)`：不可比的配置其值是 **None**（键存在），
     # `.get` 的默认值只在**键不存在**时生效 → `None >= 60.0` 会直接抛 TypeError
     # （实测踩过：整个跑了 25 分钟的报告在最后一步崩掉，数据全丢）。
