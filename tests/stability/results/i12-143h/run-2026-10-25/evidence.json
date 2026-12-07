@@ -1,0 +1,14 @@
+{
+  "host_reboots_in_window": 0,
+  "container_restart_count": null,
+  "container_started_at": null,
+  "container_finished_at": null,
+  "build_ref": "aleth-stability 构建（2026-10-24 部署：alethd 二进制 2026-10-24 18:45 + aletheia.focalplane.server 镜像 aleth-stability:latest）",
+  "source": "NAS Binbim-Nas（10.40.23.191）: /root/aleth-stability/work/probes_143h.csv；2026-12-07 经 ssh 取回，md5 496f7d88981a82562d498f14ee5d06c9",
+  "notes": [
+    "宿主重启核实：NAS 的 last -x reboot 显示 2026-10-15 20:43 CST 那次启动持续到 2026-11-08 23:05 CST 才再次重启 —— 本运行窗口（2026-10-25T23:47:59Z ~ 2026-10-31T22:47:55Z）完全落在同一次启动内，窗口内重启 0 次。",
+    "容器 RestartCount 不可复核：当前容器实例 StartedAt=2026-11-13T15:51:35Z（晚于本窗口），本窗口对应的容器实例已被 docker rm/recreate 覆盖，无法回读其 RestartCount。",
+    "替代证据：本窗口 16990 轮探针全部 ok（0 失败、0 中止）—— 每轮都是一次真实 gRPC 契约往返，容器内进程若崩溃或重启必然表现为探针失败。",
+    "采样 PID（第一行元信息）：fp=44608 ad=44718。"
+  ]
+}
