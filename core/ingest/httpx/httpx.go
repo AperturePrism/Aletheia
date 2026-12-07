@@ -17,8 +17,13 @@ import (
 	"github.com/AperturePrism/aleth/core/spectrum"
 )
 
-// supported：-json 输出字段（snake_case）在 1.3–1.6 间保持兼容。
-var supported = ingest.VersionRange{Min: "1.3.0", Max: "1.6.99"}
+// supported：-json 输出字段（snake_case）在 1.3–1.13 间保持兼容。
+//
+// 2026-12-07 实测（httpx v1.13.1）：适配器消费的字段
+// url / input / method / status_code / title / webserver / tech / scheme /
+// content_length / failed 全部存在且类型一致，故此把上限从 1.6.99 提到 1.99.99。
+// 2.x 仍会落在区间外 —— 新主版本必须重新验证解析器。
+var supported = ingest.VersionRange{Min: "1.3.0", Max: "1.99.99"}
 
 // NewAdapter 返回 httpx 适配器。
 func NewAdapter() ingest.Adapter {
@@ -27,8 +32,12 @@ func NewAdapter() ingest.Adapter {
 		Versions: supported,
 		SchemaDef: &ingest.ParamSchema{
 			Params: []ingest.ParamDef{
+				// ★ 必须用 -u 传目标，不能靠位置参数：
+				// httpx 1.13 对位置参数**静默忽略**（退出 0、无输出），
+				// 表现为「任务成功但 0 行证据」—— 是最难发现的一类失效。
+				// -u 在 1.3–1.13 全系可用（2026-12-07 实测 1.13.1）。
 				{Name: "target", Type: ingest.ParamTarget, Required: true, ScopeChecked: true,
-					Aliases: []string{"host", "url"}},
+					ArgFlag: "-u", Aliases: []string{"host", "url"}},
 				{Name: "ports", Type: ingest.ParamPortRange, ArgFlag: "-p"},
 				{Name: "tech_detect", Type: ingest.ParamBoolFlag, ArgFlag: "-td",
 					Aliases: []string{"td"}},

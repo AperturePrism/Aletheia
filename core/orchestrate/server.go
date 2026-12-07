@@ -149,7 +149,9 @@ func (s *Server) ReportTaskResult(
 	if req.GetTaskId() == "" {
 		return nil, status.Error(codes.InvalidArgument, "task_id is required")
 	}
-	if err := g.ApplyResult(req.GetTaskId(), req.GetStatus(), req.GetFailures()); err != nil {
+	if err := g.ApplyResult(
+		req.GetTaskId(), req.GetStatus(), req.GetFailures(), req.GetProducedEvidence(),
+	); err != nil {
 		return &alethv1.TaskUpdateResult{
 			Error: &alethv1.Error{Code: alethv1.ErrorCode_INVALID_ARGUMENT, Message: err.Error()},
 		}, nil

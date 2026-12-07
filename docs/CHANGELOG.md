@@ -9,6 +9,58 @@
 
 ## [Unreleased]
 
+### beta · 会话入口 + 四处只有端到端实跑才能暴露的缺陷（2026-12-07）
+
+> **beta 的资格线是「能真的跑一场渗透」**。此前 `ExecutionLoop` 只在测试里被调用 ——
+> 系统能执行单个工具、能规划任务图、能在 WebUI 里看结果，但**没有任何用户可用的入口
+> 把这三件事串起来**。本次补上入口，并在真实端到端运行中修掉四个缺陷。
+
+**Added**
+
+- `scripts/run-session.py` —— **beta 的会话入口**：`Plan → 循环{NextReady → Execute → ReportTaskResult}`。
+  · 三个 RPC 都已存在 → **零契约变更**；
+  · 每个工具调用都经 `IngestService.Execute`（Scope → Gateway → Sandbox → Ledger），**无旁路**；
+  · 循环内零 LLM；任务图由命令行确定性构造（beta 阶段）；
+  · **停滞显式失败**（无就绪但未完成 → 退出码 1，不当作成功）；
+  · `--dry-run` 只规划不执行；`--http-target` 让 httpx 拿到 URL 而非裸 IP。
+- `QUICKSTART.md` —— 十分钟上手：边界声明 → 装工具 → 写 roe → 起 daemon → 跑会话 → 看三视图 → 排障。
+- `agents/tests/execution/test_run_session_cli.py` —— 7 个用例：任务链唯一 / 依赖可解 /
+  工具映射一致 / 每个工具都有目标参数 / 建图带上依赖与目标说明。
+
+**Fixed（全部由真实端到端运行暴露）**
+
+1. **`ReportTaskResult` 丢弃 `produced_evidence`** ——
+   参数在 proto 里存在、调用方也在传，但 `ApplyResult` 没落到任务上，`ToProto` 也没回传。
+   表现为**任务 DONE 而证据列表为空**，证据链在任务侧断掉。
+   修：`TaskState.ProducedEvidence` + 去重追加 + 回传 proto；3 个回归测试。
+2. **版本探针只读 stdout** —— httpx 把版本横幅打在 **stderr**
+   （`[INF] Current Version: v1.13.1`），`Output()` 读不到 → 版本"不可检测"。
+   修：`CombinedOutput()`。
+3. **版本解析被 ANSI 颜色码污染** —— `\x1b[34m` 里的 `34` 被当成版本号（宽松正则匹配裸数字）。
+   修：先剥离 ANSI，并优先匹配带点的版本号（无点时回退）。2 个回归测试。
+4. **httpx 位置参数被静默忽略** —— httpx 1.13 对位置参数**退出 0 且无输出**，
+   表现为「任务成功但 0 行证据」。修：目标走 `-u`（1.3–1.13 全系可用）。
+
+**支持区间更新（实测验证后放宽）**
+
+- nmap：`[7.40, 7.99]` → `[7.40, 7.999]` —— nmap 版本是 `7.99x`（本机 7.993），
+  按语义版本解析为 `{7,993,0}`，写 `7.99` 会把整个 7.99x 系列判成越界。**8.x 仍拒绝**。
+- httpx：`[1.3.0, 1.6.99]` → `[1.3.0, 1.99.99]` —— 实测 1.13.1 的 `-json` 字段
+  （url / status_code / title / webserver / tech / scheme / content_length / failed）
+  与适配器消费的一致。**2.x 仍拒绝**。
+
+**端到端验证（本机，2026-12-07）**
+
+```
+▶ t1-recon-ports  执行 nmap 127.0.0.1        ✓ spectrum=... lines=2 entities=9
+▶ t2-fingerprint  执行 httpx http://127.0.0.1:8099  ✓ spectrum=... 
+全部 2 个任务完成。
+GetGraph: t1-recon-ports DONE evidence=2 · t2-fingerprint DONE evidence=2
+```
+
+依赖顺序正确（httpx 只在 nmap 完成后就绪），每个任务的证据引用都回传到了图里。
+
+
 ### 文档 · 接手 Prompt 时效性回填（2026-12-07）
 
 - `docs/HANDOFF-PROMPT.md` —— HEAD 回填到合并后的提交（**注意：当天 main 的历史被重签过**

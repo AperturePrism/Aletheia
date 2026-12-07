@@ -89,7 +89,11 @@ func defaultVersionProbe(ctx context.Context, toolName string) (string, error) {
 	if !ok {
 		return "", fmt.Errorf("no version probe registered for tool %q", toolName)
 	}
-	out, err := exec.CommandContext(ctx, argv[0], argv[1:]...).Output()
+	// ★ 必须用 CombinedOutput：不少工具把版本横幅打到 **stderr**
+	// （httpx 就是：stdout 只有 ASCII art，`[INF] Current Version: v1.13.1`
+	// 在 stderr）。用 Output() 只读 stdout 会让版本"不可检测"，
+	// 表现为 TOOL_VERSION_MISMATCH —— 2026-12-07 端到端实测踩到。
+	out, err := exec.CommandContext(ctx, argv[0], argv[1:]...).CombinedOutput()
 	if err != nil {
 		return "", fmt.Errorf("probe %s version: %w", toolName, err)
 	}

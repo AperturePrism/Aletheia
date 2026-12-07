@@ -65,11 +65,26 @@ type Version struct{ Major, Minor, Patch int }
 // 工具版本横幅形如 "Nmap version 7.94"、"httpx v1.6.0"、"nuclei 3.2.7"。
 var versionRe = regexp.MustCompile(`(?:^|[^\d.])(\d+)(?:\.(\d+))?(?:\.(\d+))?`)
 
+// dottedVersionRe 要求至少 MAJOR.MINOR 两段。
+//
+// 为什么需要它：工具版本横幅里常混入**无关数字**，最典型的是 ANSI 颜色码
+// （`\x1b[34m` 里的 `34`）。2026-12-07 实测：httpx 的版本打在 stderr 且带
+// ANSI 码，宽松正则把 `34` 当成了版本 → 判定越界。带点的版本号才像版本。
+var dottedVersionRe = regexp.MustCompile(`(?:^|[^\d.])(\d+)\.(\d+)(?:\.(\d+))?`)
+
+// ansiRe 去掉 ANSI 转义序列（颜色/光标控制）。
+var ansiRe = regexp.MustCompile(`\x1b\[[0-9;]*[A-Za-z]`)
+
 // ParseVersion 从版本横幅提取语义版本。
 // 独立成函数（而非内联在各适配器）是因为版本串本身是解析陷阱：
 // "2 (RPC #100000)" 之类内容混入版本位是 M1 §4.3 翻车点 1 的变体。
 func ParseVersion(s string) (Version, error) {
-	m := versionRe.FindStringSubmatch(strings.TrimSpace(s))
+	clean := ansiRe.ReplaceAllString(strings.TrimSpace(s), "")
+	// 先找带点的（更像版本号），找不到再退回宽松匹配（兼容 "nmap 7" 这类）。
+	m := dottedVersionRe.FindStringSubmatch(clean)
+	if m == nil {
+		m = versionRe.FindStringSubmatch(clean)
+	}
 	if m == nil {
 		return Version{}, fmt.Errorf("no version number found in %q", s)
 	}

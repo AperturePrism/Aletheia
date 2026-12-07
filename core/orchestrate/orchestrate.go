@@ -307,6 +307,12 @@ type TaskState struct {
 	Budget    uint32
 	Attempt   uint32
 	Failures  []*alethv1.FailureRecord
+	// ProducedEvidence 是本任务产出的证据引用（exec_id / spectrum_id）。
+	//
+	// 证据链视图与决策队列要回答「这条证据是哪次任务产出的」；此前
+	// ReportTaskResult 的 produced_evidence 被静默丢弃，任务侧与证据侧
+	// 因此断开（2026-12-07 端到端实测发现）。
+	ProducedEvidence []string
 	// TargetEntityHints 是 M5 §8 要求 Planner 输出的**结构化**目标实体提示。
 	//
 	// 为什么必须结构化（M5 §8 风险栏原文）：M3 的 Autofocus 依赖任务描述里

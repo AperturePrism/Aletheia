@@ -25,7 +25,12 @@ import (
 
 // supported 区间：XML 输出结构（-oX）自 7.40 起稳定；上限只声明到当前
 // 已验证的主版本。超出区间的版本 fail-closed（TOOL_VERSION_MISMATCH）。
-var supported = ingest.VersionRange{Min: "7.40", Max: "7.99"}
+//
+// 上限写 "7.999" 而不是 "7.99"：nmap 的版本号是 `7.99x` 形式（当前发布
+// 7.993），按语义版本解析是 {7, 993, 0} —— 写 "7.99" 会把所有 7.99x 都判成
+// 越界（2026-12-07 实测：本机 7.993 被拒）。7.99x 全系共用同一份 -oX 结构；
+// **8.x 仍会落在区间外**，那是刻意的：新主版本必须重新验证解析器。
+var supported = ingest.VersionRange{Min: "7.40", Max: "7.999"}
 
 // safeScripts 是 --script 的白名单（M1 §4.2：枚举类参数必须有白名单）。
 // 刻意只收录「信息收集类、无主动利用行为」的脚本；扩名单属于安全决策，需 review。

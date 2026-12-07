@@ -168,7 +168,8 @@ func TestRenderArgv(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"httpx", "-json", "-silent", "-no-color", "scanme.test", "-p", "80,443", "-td"}
+	// 目标必须走 -u：位置参数会被新版 httpx 静默忽略（见适配器注释）。
+	want := []string{"httpx", "-json", "-silent", "-no-color", "-u", "scanme.test", "-p", "80,443", "-td"}
 	if len(argv) != len(want) {
 		t.Fatalf("argv = %v, want %v", argv, want)
 	}

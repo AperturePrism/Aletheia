@@ -2,6 +2,7 @@ package orchestrate
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -275,8 +276,16 @@ func (g *Graph) CriticalPath() []string {
 //   - DONE/CIRCUIT_BROKEN 是终态，不允许再次流转（除非显式 rewind）；
 //   - FAILED 必须带至少一条 FailureRecord（Refiner 依据它改写指令，
 //     没有失败记录的 FAILED 无法驱动改进）。
+//
+// ApplyResult 写回任务结果（状态 + 失败记录 + **产出的证据引用**）。
+//
+// produced_evidence 必须真的落到任务上：证据链视图 / 决策队列要回答
+// 「这条证据是哪次任务产出的」。此前该参数在 proto 里存在、调用方也在传，
+// 但 ApplyResult 把它**丢掉了** —— 表现为任务 DONE 而 produced_evidence 为空，
+// 证据链在任务侧断掉（2026-12-07 端到端实测发现）。
 func (g *Graph) ApplyResult(
 	taskID string, status alethv1.TaskStatus, failures []*alethv1.FailureRecord,
+	producedEvidence []string,
 ) error {
 	t, ok := g.Tasks[taskID]
 	if !ok {
@@ -295,6 +304,14 @@ func (g *Graph) ApplyResult(
 	t.Attempt++
 	if len(failures) > 0 {
 		t.Failures = append(t.Failures, failures...)
+	}
+	// 证据引用去重追加（同一 exec 可能被重复写回；重复不改变语义，
+	// 但会让证据链出现重复边）。
+	for _, ev := range producedEvidence {
+		if ev == "" || slices.Contains(t.ProducedEvidence, ev) {
+			continue
+		}
+		t.ProducedEvidence = append(t.ProducedEvidence, ev)
 	}
 	return nil
 }
@@ -336,6 +353,9 @@ func (g *Graph) ToProto() *alethv1.TaskGraph {
 			BudgetTokens: t.Budget,
 			Attempt:      t.Attempt,
 			Failures:     append([]*alethv1.FailureRecord(nil), t.Failures...),
+			// 证据引用必须回传到 proto —— 否则 WebUI 拿到的图里
+			// 「任务 DONE 但没有任何证据」。
+			ProducedEvidence: append([]string(nil), t.ProducedEvidence...),
 		})
 	}
 	return out

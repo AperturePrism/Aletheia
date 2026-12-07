@@ -102,7 +102,7 @@ func TestNextReadyRespectsDependencies(t *testing.T) {
 	}
 
 	// 完成 recon → scan 就绪，exploit 仍阻塞。
-	if err := g.ApplyResult("recon", alethv1.TaskStatus_DONE, nil); err != nil {
+	if err := g.ApplyResult("recon", alethv1.TaskStatus_DONE, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	ready, _ = g.NextReady(10)
@@ -532,22 +532,22 @@ func TestZeroThresholdDisablesThatCondition(t *testing.T) {
 func TestApplyResultRequiresFailureRecordOnFailure(t *testing.T) {
 	// FAILED 必须带失败记录 —— 否则 Refiner 无从改写（M5 §4.2）。
 	g, _ := NewGraph(graph(task("a", alethv1.AgentRole_RECON)))
-	if err := g.ApplyResult("a", alethv1.TaskStatus_FAILED, nil); err == nil {
+	if err := g.ApplyResult("a", alethv1.TaskStatus_FAILED, nil, nil); err == nil {
 		t.Fatal("FAILED without a FailureRecord must be rejected")
 	}
 	// 带记录则成功。
 	if err := g.ApplyResult("a", alethv1.TaskStatus_FAILED,
-		[]*alethv1.FailureRecord{{FailureType: string(FailTimeout)}}); err != nil {
+		[]*alethv1.FailureRecord{{FailureType: string(FailTimeout)}}, nil); err != nil {
 		t.Fatalf("FAILED with a FailureRecord should succeed: %v", err)
 	}
 }
 
 func TestTerminalTaskCannotBeRerun(t *testing.T) {
 	g, _ := NewGraph(graph(task("a", alethv1.AgentRole_RECON)))
-	if err := g.ApplyResult("a", alethv1.TaskStatus_DONE, nil); err != nil {
+	if err := g.ApplyResult("a", alethv1.TaskStatus_DONE, nil, nil); err != nil {
 		t.Fatal(err)
 	}
-	if err := g.ApplyResult("a", alethv1.TaskStatus_RUNNING, nil); err == nil {
+	if err := g.ApplyResult("a", alethv1.TaskStatus_RUNNING, nil, nil); err == nil {
 		t.Fatal("a DONE task must not silently go back to RUNNING (use Rewind)")
 	}
 }
@@ -569,8 +569,8 @@ func TestRewindRestoresGraphAndKeepsLedger(t *testing.T) {
 	}
 
 	// 推进：完成 recon，scan 变 RUNNING。
-	_ = g.ApplyResult("recon", alethv1.TaskStatus_DONE, nil)
-	_ = g.ApplyResult("scan", alethv1.TaskStatus_RUNNING, nil)
+	_ = g.ApplyResult("recon", alethv1.TaskStatus_DONE, nil, nil)
+	_ = g.ApplyResult("scan", alethv1.TaskStatus_RUNNING, nil, nil)
 
 	// rewind 回到 cp1。
 	out, err := store.Rewind("cp1")
@@ -599,7 +599,7 @@ func TestRewindRunningTaskBecomesReady(t *testing.T) {
 	// （调度器认为它还在执行，永远不会重新分发）。
 	store := NewCheckpointStore(5)
 	g, _ := NewGraph(graph(task("a", alethv1.AgentRole_RECON)))
-	_ = g.ApplyResult("a", alethv1.TaskStatus_RUNNING, nil)
+	_ = g.ApplyResult("a", alethv1.TaskStatus_RUNNING, nil, nil)
 	_ = store.Save(&Checkpoint{ID: "cp", SessionID: "s", Graph: g.ToProto()}, false)
 
 	out, err := store.Rewind("cp")
@@ -622,7 +622,7 @@ func TestForkSharesConfirmedAndIsolatesRest(t *testing.T) {
 		task("scan", alethv1.AgentRole_SCANNER, "recon"),
 		task("exploit", alethv1.AgentRole_EXPLOITER, "scan"),
 	))
-	_ = g.ApplyResult("recon", alethv1.TaskStatus_DONE, nil)
+	_ = g.ApplyResult("recon", alethv1.TaskStatus_DONE, nil, nil)
 	_ = store.Save(&Checkpoint{ID: "cp", SessionID: "s1", Graph: g.ToProto()}, false)
 
 	fo, err := store.Fork("cp", "alt-path")
@@ -855,5 +855,48 @@ func TestCheckpointStoresFullGraphForRewind(t *testing.T) {
 	}
 	if cp.Graph == nil || len(cp.Graph.GetTasks()) == 0 {
 		t.Fatal("checkpoint must carry the full task graph for rewind")
+	}
+}
+
+// ---- 证据引用回传（2026-12-07 端到端实测发现的缺口）----
+
+func TestApplyResultRecordsProducedEvidence(t *testing.T) {
+	// 任务执行成功后必须能回答「这条证据是哪次任务产出的」。
+	// 此前 produced_evidence 参数存在但被静默丢弃 —— 表现为任务 DONE
+	// 而证据列表为空，证据链在任务侧断掉。
+	g, _ := NewGraph(graph(task("a", alethv1.AgentRole_RECON)))
+	if err := g.ApplyResult(
+		"a", alethv1.TaskStatus_DONE, nil,
+		[]string{"exec_1", "sp_1"},
+	); err != nil {
+		t.Fatalf("ApplyResult: %v", err)
+	}
+	got := g.Tasks["a"].ProducedEvidence
+	if len(got) != 2 || got[0] != "exec_1" || got[1] != "sp_1" {
+		t.Fatalf("ProducedEvidence = %v, want [exec_1 sp_1]", got)
+	}
+}
+
+func TestApplyResultDeduplicatesEvidence(t *testing.T) {
+	// 同一证据被重复写回不应产生重复边（证据链视图会出现重复项）。
+	g, _ := NewGraph(graph(task("a", alethv1.AgentRole_RECON)))
+	_ = g.ApplyResult("a", alethv1.TaskStatus_RUNNING, nil, []string{"exec_1"})
+	_ = g.ApplyResult("a", alethv1.TaskStatus_DONE, nil, []string{"exec_1", "exec_2"})
+	got := g.Tasks["a"].ProducedEvidence
+	if len(got) != 2 {
+		t.Fatalf("重复证据应被去重，got %v", got)
+	}
+}
+
+func TestToProtoCarriesProducedEvidence(t *testing.T) {
+	// WebUI 读的是 proto 图 —— 存了但不出现在 proto 里等于没存。
+	g, _ := NewGraph(graph(task("a", alethv1.AgentRole_RECON)))
+	_ = g.ApplyResult("a", alethv1.TaskStatus_DONE, nil, []string{"exec_9"})
+	protoGraph := g.ToProto()
+	if len(protoGraph.Tasks) != 1 {
+		t.Fatalf("unexpected tasks: %v", protoGraph.Tasks)
+	}
+	if got := protoGraph.Tasks[0].GetProducedEvidence(); len(got) != 1 || got[0] != "exec_9" {
+		t.Fatalf("proto produced_evidence = %v, want [exec_9]", got)
 	}
 }

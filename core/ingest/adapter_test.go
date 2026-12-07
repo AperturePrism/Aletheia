@@ -196,3 +196,28 @@ func TestCatalog(t *testing.T) {
 		t.Fatal("duplicate adapter must fail fast")
 	}
 }
+
+func TestParseVersionIgnoresANSIColorsAndNoise(t *testing.T) {
+	// 真实横幅（httpx 把版本打在 stderr，且带 ANSI 颜色码）：
+	// 宽松正则会先把 `[34m` 里的 34 当成版本 —— 必须被忽略。
+	banner := "\n    __    __\n   / /_  / /_/ /_____ | |/ /\n" +
+		"\x1b[34m[INF]\x1b[0m Current Version: v1.13.1\n"
+	got, err := ParseVersion(banner)
+	if err != nil {
+		t.Fatalf("ParseVersion: %v", err)
+	}
+	if got != (Version{1, 13, 1}) {
+		t.Fatalf("got %v, want 1.13.1（ANSI 里的 34 不得被当成版本）", got)
+	}
+}
+
+func TestParseVersionFallsBackToBareMajor(t *testing.T) {
+	// 兼容 "nmap 7" 这类没有点分的横幅。
+	got, err := ParseVersion("nmap 7")
+	if err != nil {
+		t.Fatalf("ParseVersion: %v", err)
+	}
+	if got != (Version{7, 0, 0}) {
+		t.Fatalf("got %v, want 7.0.0", got)
+	}
+}
