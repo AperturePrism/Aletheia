@@ -149,7 +149,35 @@ Linux 侧无需适配：
 
 ---
 
-## 7. 维护提示
+## 7. 归档判定（`judge.py` 与 `results/`）
+
+`run.sh` 只能**当场**给结论（判定逻辑内联在脚本尾部）。挂机 143h 的结果
+若只留一段文字，**结论就无法被第三方复算** —— 这正是 I12 DoD① 曾有的状态
+（数据在 `.gitignore` 排除的 `last_run/` 里，仓库内既无数据也无判定器）。
+
+`judge.py` 把**同一套判据**抽出来，对**归档的 CSV** 独立复核：
+
+```bash
+python tests/stability/judge.py \
+  --csv tests/stability/results/i12-143h/run-2026-10-25/samples.csv \
+  --evidence tests/stability/results/i12-143h/run-2026-10-25/evidence.json
+# 退出码：0=PASS / 1=FAIL / 2=UNDETERMINED（缺外部证据或输入不合法）
+```
+
+| 文件 | 作用 |
+|---|---|
+| `tests/stability/judge.py` | 归档判定器 —— 判据与本文件 §2 同源，阈值一个都没动 |
+| `tests/stability/test_judge.py` | 判据的单元测试 + **两次真实 143h 运行的判定回归锁定** |
+| `tests/stability/results/i12-143h/` | 归档的采样数据 + 宿主证据 + 判定结果 + 来源与校验和 |
+
+**"缺证据 ≠ 通过"**：宿主侧证据（窗口内是否重启、容器 RestartCount）不在 CSV 里，
+必须由 `--evidence` 提供；缺失时结果是 `UNDETERMINED`，**不是 PASS**。
+**"判据算不出来" ≠ "已判失败"**：稳态样本不足时结果 fail-closed 记 `FAIL`，
+但判据状态标 `UNDETERMINED`，两者在报告里可区分。
+
+---
+
+## 8. 维护提示
 
 - **改 harness 后必须跑 `make stability-smoke`**，不要直接开 24h —— 一条 24h
   的长跑浪费的是墙钟时间，而冒烟 60s 就能暴露绝大多数接线错误。
