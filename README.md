@@ -16,6 +16,24 @@
 
 ---
 
+## 首个 Beta（`v0.8.0-beta.1`）
+
+**现在就能跑一场真实渗透会话**：`Plan → NextReady → Execute → ReportTaskResult`，
+每个工具调用都经 Scope → Privacy Gateway → Sandbox → Evidence Ledger。
+
+```bash
+make build
+./bin/aleth daemon start --authorization roe.yaml     # 无凭证不启动
+python scripts/run-session.py --target <授权目标>      # 浏览器看 http://127.0.0.1:7723
+```
+
+十分钟上手 + 边界声明 + 排障：**[`QUICKSTART.md`](QUICKSTART.md)**。
+
+**beta 的能力边界（如实）**：只支持黑盒侦察（nmap / httpx / nuclei）；无公开基准分数；
+I12 未收口（不建议长时无人值守）。完整设计见 `docs/`。
+
+---
+
 ## 交付形态
 
 **自托管本地服务 + WebUI 主界面 + CLI 控制平面 + MCP 集成。**

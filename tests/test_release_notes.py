@@ -56,18 +56,36 @@ def test_script_exists() -> None:
     assert SCRIPT.exists(), f"提取脚本缺失：{SCRIPT}"
 
 
-def test_extracts_unreleased_when_no_version_section() -> None:
-    """仓库当前 CHANGELOG 用 [Unreleased] 承载 I0，应能兜底命中。
+def _unreleased_fixture(tmp_path: Path) -> Path:
+    """受控夹具：Unreleased 段有确定内容。
 
-    这是当前真实状态：I0 完成但尚未打 tag，所以没有 [0.1.0] 段。
+    2026-12-07 改动原因：这条测试原本断言**活动 CHANGELOG** 的 Unreleased
+    里有 "I0" —— 而那是会变的现实（beta 版本段建立后，Unreleased 变成空占位）。
+    测试的对象是**脚本的兜底行为**，不是文档当前写了什么；
+    用夹具断言才能既测到行为、又不随文档内容腐烂。
     """
-    result = run("0.1.0", CHANGELOG)
+    doc = tmp_path / "CHANGELOG.md"
+    doc.write_text(
+        """## [Unreleased]
+
+### 未发布的工作
+
+- 兜底内容 A
+- 兜底内容 B
+""",
+        encoding="utf-8",
+    )
+    return doc
+
+
+def test_extracts_unreleased_when_no_version_section(tmp_path: Path) -> None:
+    """CHANGELOG 没有目标版本段时，应兜底命中 Unreleased。"""
+    result = run("0.1.0", _unreleased_fixture(tmp_path))
     assert result.returncode == 0, f"提取失败：{result.stderr}"
 
     out = result.stdout
-    # 必须提到 I0，而不是抓到了不相干的段落。
-    assert "I0" in out, f"提取到的内容不含 I0，疑似抓错段落：\n{out[:300]}"
-    assert len(out) > 200, f"提取内容过短（{len(out)} 字符），疑似空壳"
+    assert "兜底内容 A" in out, f"提取到的内容不含 Unreleased 段内容：\n{out[:300]}"
+    assert len(out) > 20, f"提取内容过短（{len(out)} 字符），疑似空壳"
 
 
 def test_exact_version_section(tmp_path: Path) -> None:
@@ -148,11 +166,12 @@ def test_missing_section_exits_nonzero(tmp_path: Path) -> None:
 def test_output_file_mode(tmp_path: Path) -> None:
     """写文件模式：stdout 保持干净，内容进文件。"""
     out = tmp_path / "notes.md"
-    result = _run([str(SCRIPT), "0.1.0", str(CHANGELOG), str(out)])
+    result = _run([str(SCRIPT), "0.1.0", str(_unreleased_fixture(tmp_path)), str(out)])
     assert result.returncode == 0, result.stderr
     assert out.exists(), "未写出文件"
     text = out.read_text(encoding="utf-8")
-    assert "I0" in text
+    assert "兜底内容 A" in text
+    assert result.stdout.strip() == "", f"写文件模式应保持 stdout 干净，实际输出：{result.stdout!r}"
 
 
 def test_missing_changelog_exits_one(tmp_path: Path) -> None:
