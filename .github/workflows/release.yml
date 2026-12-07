@@ -126,13 +126,20 @@ jobs:
             goarch: arm64
             runner: ubuntu-latest
           # macOS amd64（Intel）
+          #
+          # ★ 在 ubuntu 上交叉编译，不用 macOS runner：
+          # 本项目是**纯 Go**（SQLite 用 modernc.org/sqlite，无 cgo），
+          # `go build` 交叉编译产物与在 macOS 上构建的完全等价（GOOS/GOARCH 决定一切）。
+          # 而 macOS runner 在高峰期排队 15 分钟后被 GitHub 直接取消
+          #（2026-12-07 实测：darwin/amd64 无 runner、无步骤，最终 cancelled，
+          # 整个 Release 因此卡住）。用 ubuntu 既稳定又便宜。
           - goos: darwin
             goarch: amd64
-            runner: macos-latest
-          # macOS arm64（Apple Silicon）—— 当前 Mac 主流
+            runner: ubuntu-latest
+          # macOS arm64（Apple Silicon）—— 当前 Mac 主流（同上，交叉编译）
           - goos: darwin
             goarch: arm64
-            runner: macos-latest
+            runner: ubuntu-latest
           # Windows amd64 —— 本仓库开发机所在平台
           - goos: windows
             goarch: amd64
