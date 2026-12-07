@@ -72,7 +72,7 @@ if [ "$before_hash" != "$after_hash" ]; then
     cat <<'MSG'
   两种可能，都要处理：
     a) 改了 proto/aleth/v1/aletheia.proto 但没执行 make proto
-       → 这同时可能是 R1 违规（docs/09：契约变更须走 contract: PR + 双人 review）
+       → 这同时可能是 R1 违规（docs/09：契约变更须走 contract: PR + 可复核材料包）
     b) 手工改了生成物（web/src/gen、core/api、agents/src/aletheia/gen）
        → 生成物不可手改，改动必须落在 proto/ 上
 
