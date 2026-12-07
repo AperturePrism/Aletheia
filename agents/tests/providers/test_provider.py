@@ -57,6 +57,41 @@ class TestProtocolParsing:
         assert r.usage.reasoning_tokens == 70
         assert r.usage.total_tokens == 86
 
+    def test_top_level_reasoning_tokens_are_recognised(self):
+        """★ 有些渠道把推理 token 放在**顶层** `reasoning_tokens`，不在
+        `completion_tokens_details` 里。
+
+        只认标准形态会让这类渠道的推理用量**恒为 0** —— 而推理 token 占
+        基线 78–89%（I12 实测），记错这一项，成本分析会得出相反的结论
+        （"推理没开销，关掉它没收益"）。
+        """
+        p = make_provider()
+        with mock.patch("urllib.request.urlopen") as up:
+            up.return_value = _fake_response(
+                "OK",
+                {
+                    "prompt_tokens": 33,
+                    "completion_tokens": 113,
+                    "reasoning_tokens": 86,
+                    "total_tokens": 146,
+                },
+            )
+            r = p.chat("hi", model="m", max_tokens=100)
+        assert r.usage.reasoning_tokens == 86
+        assert r.usage.prompt_tokens == 33
+        assert r.usage.completion_tokens == 113
+
+    def test_missing_reasoning_fields_fall_back_to_zero(self):
+        """两个字段都没有 → 0（不是 None，也不报错）。"""
+        p = make_provider()
+        with mock.patch("urllib.request.urlopen") as up:
+            up.return_value = _fake_response(
+                "OK",
+                {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            )
+            r = p.chat("hi", model="m", max_tokens=100)
+        assert r.usage.reasoning_tokens == 0
+
     def test_empty_content_is_explicit_failure(self):
         p = make_provider()
         with mock.patch("urllib.request.urlopen") as up:

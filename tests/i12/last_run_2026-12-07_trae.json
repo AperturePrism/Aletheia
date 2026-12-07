@@ -1,0 +1,230 @@
+{
+  "channel": {
+    "base_url": "https://trae.binbim.top/v1",
+    "api_key_in_report": false
+  },
+  "routing": {
+    "heavy_model": "glm-5.3",
+    "tiers": {
+      "planning": "glm-5.3",
+      "analysis": "glm-5.3",
+      "parse_assist": "deepseek-v4.1-flash",
+      "rank": "glm-5.3-flash",
+      "default": "deepseek-v4.1-flash"
+    },
+    "optimized_rank_model": "deepseek-v4.1-flash",
+    "reasoning_extras": {
+      "deepseek-flash": {
+        "reasoning_effort": "none"
+      },
+      "sensenova-6.8-flash-lite": {
+        "enable_thinking": false
+      },
+      "deepseek-v4.1-flash": {
+        "reasoning_effort": "none"
+      }
+    }
+  },
+  "workload": {
+    "variants": 5,
+    "weights": {
+      "planning": 1,
+      "analysis": 2,
+      "parse_assist": 4,
+      "rank": 4
+    },
+    "calls_per_config": 55
+  },
+  "single_model": {
+    "config": "single-glm-5.3",
+    "calls": 55,
+    "errors": 0,
+    "transient_retries": 0,
+    "elapsed_s": 485.1,
+    "total_tokens": 26266,
+    "reasoning_tokens": 22474,
+    "by_model": {
+      "glm-5.3": 26266
+    },
+    "by_model_usage": {
+      "glm-5.3": {
+        "prompt_tokens": 1943,
+        "completion_tokens": 24323,
+        "reasoning_tokens": 22474,
+        "total_tokens": 26266
+      }
+    },
+    "by_tier": {
+      "planning": 2182,
+      "analysis": 5874,
+      "parse_assist": 4116,
+      "rank": 14094
+    }
+  },
+  "tiered": {
+    "config": "tiered-router",
+    "calls": 55,
+    "errors": 0,
+    "transient_retries": 0,
+    "elapsed_s": 727.9,
+    "total_tokens": 33365,
+    "reasoning_tokens": 28995,
+    "by_model": {
+      "glm-5.3": 11686,
+      "deepseek-v4.1-flash": 4603,
+      "glm-5.3-flash": 17076
+    },
+    "by_model_usage": {
+      "glm-5.3": {
+        "prompt_tokens": 579,
+        "completion_tokens": 11107,
+        "reasoning_tokens": 9491,
+        "total_tokens": 11686
+      },
+      "deepseek-v4.1-flash": {
+        "prompt_tokens": 1084,
+        "completion_tokens": 3519,
+        "reasoning_tokens": 3402,
+        "total_tokens": 4603
+      },
+      "glm-5.3-flash": {
+        "prompt_tokens": 652,
+        "completion_tokens": 16424,
+        "reasoning_tokens": 16102,
+        "total_tokens": 17076
+      }
+    },
+    "by_tier": {
+      "planning": 2721,
+      "analysis": 8965,
+      "parse_assist": 4603,
+      "rank": 17076
+    }
+  },
+  "optimized": {
+    "config": "optimized-router",
+    "calls": 55,
+    "errors": 0,
+    "transient_retries": 0,
+    "elapsed_s": 398.3,
+    "total_tokens": 26310,
+    "reasoning_tokens": 21712,
+    "by_model": {
+      "glm-5.3": 14195,
+      "deepseek-v4.1-flash": 12115
+    },
+    "by_model_usage": {
+      "glm-5.3": {
+        "prompt_tokens": 579,
+        "completion_tokens": 13616,
+        "reasoning_tokens": 11988,
+        "total_tokens": 14195
+      },
+      "deepseek-v4.1-flash": {
+        "prompt_tokens": 2064,
+        "completion_tokens": 10051,
+        "reasoning_tokens": 9724,
+        "total_tokens": 12115
+      }
+    },
+    "by_tier": {
+      "planning": 3600,
+      "analysis": 10595,
+      "parse_assist": 3689,
+      "rank": 8426
+    }
+  },
+  "tiered_reasoning_off": {
+    "config": "tiered-reasoning-off",
+    "calls": 55,
+    "errors": 0,
+    "transient_retries": 0,
+    "elapsed_s": 651.7,
+    "total_tokens": 24806,
+    "reasoning_tokens": 20550,
+    "by_model": {
+      "glm-5.3": 9910,
+      "deepseek-v4.1-flash": 3064,
+      "glm-5.3-flash": 11832
+    },
+    "by_model_usage": {
+      "glm-5.3": {
+        "prompt_tokens": 579,
+        "completion_tokens": 9331,
+        "reasoning_tokens": 7810,
+        "total_tokens": 9910
+      },
+      "deepseek-v4.1-flash": {
+        "prompt_tokens": 1084,
+        "completion_tokens": 1980,
+        "reasoning_tokens": 1864,
+        "total_tokens": 3064
+      },
+      "glm-5.3-flash": {
+        "prompt_tokens": 652,
+        "completion_tokens": 11180,
+        "reasoning_tokens": 10876,
+        "total_tokens": 11832
+      }
+    },
+    "by_tier": {
+      "planning": 2954,
+      "analysis": 6956,
+      "parse_assist": 3064,
+      "rank": 11832
+    }
+  },
+  "token_drop_pct_tiered": -27.03,
+  "token_drop_pct_optimized": -0.17,
+  "token_drop_pct_reasoning_off": 5.56,
+  "dod2_pass_60pct": false,
+  "dod2_pass_60pct_token": false,
+  "note": "token 口径是货币成本降幅的下界估计（轻档单价通常更低）；货币口径见 money 段",
+  "money": {
+    "currency": "CNY",
+    "pricing_source": "https://open.bigmodel.cn/pricing（GLM-5.2 / 5.3 / 5.4 / 5.3-Flash / 5.3-FlashX）｜ https://api-docs.deepseek.com/quick_start/pricing（deepseek-flash / deepseek-v4.1-flash）｜ https://platform.sensenova.cn/docs 计费页（sensenova-6.8-flash-lite）｜ https://bailian.console.aliyun.com/cn-beijing?tab=model（qwen3.8-flash）｜ https://mimo.mi.com/docs/en-US/price/pay-as-you-go（mimo-v2.6-flash）",
+    "pricing_version": "2026-12-07",
+    "total": {
+      "single_model": 0.696588,
+      "tiered": 0.392457,
+      "optimized": 0.470416,
+      "tiered_reasoning_off": 0.315734
+    },
+    "by_model": {
+      "single_model": {
+        "glm-5.3": 0.696588
+      },
+      "tiered": {
+        "deepseek-v4.1-flash": 0.03032,
+        "glm-5.3": 0.315628,
+        "glm-5.3-flash": 0.046509
+      },
+      "optimized": {
+        "deepseek-v4.1-flash": 0.084536,
+        "glm-5.3": 0.38588
+      },
+      "tiered_reasoning_off": {
+        "deepseek-v4.1-flash": 0.018008,
+        "glm-5.3": 0.2659,
+        "glm-5.3-flash": 0.031826
+      }
+    },
+    "errors": {
+      "single_model": 0,
+      "tiered": 0,
+      "optimized": 0,
+      "tiered_reasoning_off": 0
+    },
+    "money_drop_pct_tiered": 43.66,
+    "money_drop_pct_optimized": 32.47,
+    "money_drop_pct_tiered_reasoning_off": 54.67,
+    "comparable": {
+      "single_model": true,
+      "tiered": true,
+      "optimized": true,
+      "tiered_reasoning_off": true
+    },
+    "all_configs_clean": true,
+    "dod2_pass_60pct_money": false
+  }
+}
