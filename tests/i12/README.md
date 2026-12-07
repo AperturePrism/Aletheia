@@ -78,6 +78,95 @@ ALETHEIA_LLM_KEY=... python tests/i12/cost_benchmark.py --no-pricing  # 只出 t
 
 ---
 
+## 真实渠道运行记录（2026-12-07）
+
+### 渠道与模型映射
+
+渠道：**TraeWork2API**（`https://trae.binbim.top/v1`，OpenAI 兼容）。
+凭据**不入库**（本机 `~/.config/aletheia/channel.env`，仓库外）。
+
+| 档位 | 模型 | 官方价（¥/百万 token，输入/输出） |
+|---|---|---|
+| planning / analysis（重档 27% 权重） | `glm-5.3` | 8 / 28 |
+| parse_assist / default（机械档 80% 权重） | `deepseek-v4.1-flash` | 2 / 8（高峰档） |
+| rank（机械档） | `qwen3.8-flash` | 0.8 / 2.7 |
+
+映射与 2026-10-26 那次运行**同构**（重档=GLM 旗舰、轻档=Flash 系），且
+`glm-5.3` 的官方价与当时的 `glm-5.2` **完全相同（¥8/¥28）** ——
+所以两轮结果在货币口径上可直接对照。
+
+```bash
+python tests/i12/cost_benchmark.py \
+  --heavy-model glm-5.3 \
+  --tiers-json '{"planning":"glm-5.3","analysis":"glm-5.3","parse_assist":"deepseek-v4.1-flash","rank":"qwen3.8-flash","default":"deepseek-v4.1-flash"}' \
+  --optimized-rank-model deepseek-v4.1-flash \
+  --extras-json '{"deepseek-v4.1-flash":{"reasoning_effort":"none"}}' \
+  --out tests/i12/last_run_2026-12-07_trae.json
+```
+
+### 2026-12-07 全量实测结果（220 次真实调用，全部成功）
+
+单价基准：**厂商官方价**（`pricing.official.json`，CNY/百万 token，保守档）；
+负载：55 调用/配置（5 变体，权重 1:2:4:4）；产物：`last_run_2026-12-07_trae.json`。
+
+| 配置 | token 降幅 | 货币成本 | **货币降幅** | 降幅天花板 |
+|---|---|---|---|---|
+| 基线：全部 `glm-5.3` | — | ¥0.696588 | — | — |
+| 分级路由 | **−27.03%**（token 更多） | ¥0.392457 | 43.66% | 54.69% |
+| 优化路由（rank→deepseek） | −0.17% | ¥0.470416 | 32.47% | 44.60% |
+| 分级路由 + 机械档关推理 | 5.56% | ¥0.315734 | **54.67%** | **61.83%** |
+
+**结论：DoD② 主判据（货币口径 ≥60%）未达成**，且已贴着**结构天花板**：
+
+- **降幅天花板** = 把轻档成本当 0 时的降幅 —— 不可约的部分是**基线也用到的模型**
+  （重档 `glm-5.3`，27% 权重，贡献基线成本的 38–45%）。天花板 61.83% 意味着
+  **60% 只有在"轻档真的更便宜"或"I13 把重档也换掉"之后才谈得上**。
+- **token 与货币给出相反答案**：轻档（`glm-5.3-flash`）在 rank 任务上
+  821 token/次、98% 是推理 —— 它只是**便宜**，并不**轻**。降本靠单价差，不是省 token。
+- 口径裁定见 `docs/decisions/DEC-2026-12-07-i12-cost-verdict.md`（PENDING）。
+
+**复算（不需要重跑）**：
+
+```python
+import json
+from pathlib import Path
+from aletheia.providers.pricing import currency_cost_from_splits, load_pricing
+
+report = json.loads(Path("tests/i12/last_run_2026-12-07_trae.json").read_text())
+pricing = load_pricing(Path("agents/src/aletheia/providers/pricing.official.json"))
+for cfg in ("single_model", "tiered", "optimized", "tiered_reasoning_off"):
+    print(cfg, currency_cost_from_splits(report[cfg]["by_model_usage"], pricing)["total"])
+```
+
+### ★ 失败即不可比（这条是踩出来的）
+
+第一次全量运行（`last_run_2026-12-07_trae_run1.json`）里，
+「分级路由 + 机械档关推理」配置有 **22/55 次调用失败**（整档位全灭），
+货币降幅因此显示 **70.1%** —— 但那是**被失败"省"出来的**：少一次调用就少一份成本，
+降幅的分母偏小 → 降幅偏大。**报告里看不出来**。
+
+两道修复：
+
+1. **基准层重试上游瞬时故障**（502/503/504 / 连接重置）—— 一次网关抖动
+   不该让测量少一条样本（`Provider` 自身刻意不重试 5xx，那是运行时不掩盖根因的策略；
+   这里是**测量仪器**，重试是测量方法的一部分）。
+2. **有失败调用的配置不参与达标判定** —— `_money` 里 `comparable: false`，
+   `money_drop_pct_*` 置 `null`，`dod2_pass_60pct_money` 不采信它。
+
+### 该渠道的推理控制参数兼容性（实测）
+
+| 模型 | 参数 | 结果 |
+|---|---|---|
+| `deepseek-v4.1-flash` | `reasoning_effort: none` | ✅ 接受（推理量下降，但未清零） |
+| `qwen3.8-flash` | `enable_thinking: false` | ❌ **HTTP 500**（整档位调用全灭） |
+| `qwen3.8-flash` | `reasoning_effort: none` | ❌ **HTTP 500** |
+| `glm-5.3` | — | ✅ 正常（推理占输出 97%，极重） |
+
+→ **推理控制参数必须逐模型实测**，不能假设"厂商都支持同一套参数"。
+这是 `tests/i12/probe_reasoning_control.py` 存在的理由，现在它有了第二个渠道的对照数据。
+
+---
+
 ## DoD② 的达成路径
 
 | 路径 | 依据 | 依赖 |

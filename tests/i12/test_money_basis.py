@@ -15,12 +15,14 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 from tests.i12.cost_benchmark import DEFAULT_PRICING, HEAVY, _money
 
 from aletheia.providers.pricing import (
     PricingError,
+    currency_cost_from_splits,
     load_pricing,
     reduction_ratio,
 )
@@ -209,3 +211,48 @@ def test_money_drop_is_none_not_crash_when_incomparable() -> None:
     # 达标判定只采信**干净**配置（这里是 optimized / reasoning_off），
     # 判定本身必须是布尔值而不是异常 —— 崩在这里就意味着整份报告丢了。
     assert isinstance(out["dod2_pass_60pct_money"], bool)
+
+
+# ---- 归档报告的可复算性（证据级断言） ----
+
+REPO_ROOT = Path(__file__).resolve().parents[2]  # 仓库根（tests/i12/x.py → parents[2]）
+REPORT = REPO_ROOT / "tests" / "i12" / "last_run_2026-12-07_trae.json"
+REPORT_RUN1 = REPO_ROOT / "tests" / "i12" / "last_run_2026-12-07_trae_run1.json"
+
+
+def test_saved_report_money_is_recomputable_from_the_json() -> None:
+    """★ 已保存的报告必须**自己**能复算出货币成本 —— 不需要重跑、不需要烧钱。
+
+    这条断言锁住两件事：
+    ① 报告里记了按模型的 prompt/completion 拆分（`by_model_usage`）；
+    ② 报告里的 `money.total` 与用官方价目表复算的结果一致。
+    任何人拿到这个 JSON + 价目表，都能独立核对 DoD② 的数字。
+    """
+    if not REPORT.exists():
+        pytest.skip("尚无归档报告")
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    pricing = load_pricing(DEFAULT_PRICING)
+    money = report.get("money")
+    assert isinstance(money, dict) and "error" not in money, f"归档报告的 money 段异常：{money}"
+
+    for cfg in ("single_model", "tiered", "optimized", "tiered_reasoning_off"):
+        splits = report[cfg]["by_model_usage"]
+        recomputed = currency_cost_from_splits(splits, pricing)
+        assert recomputed["total"] == pytest.approx(money["total"][cfg], abs=1e-6), cfg
+        assert recomputed["by_model"] == pytest.approx(money["by_model"][cfg], abs=1e-6), cfg
+
+
+def test_archived_run1_is_marked_incomparable_not_passed() -> None:
+    """★ 第一次全量运行（rank 档整档位 500 失败）必须被标为**不可比**，不得宣称达标。
+
+    那次运行显示 70.1% 的货币降幅 —— 那是**被失败"省"出来的**。
+    这条断言是那次事故的防回归锁。
+    """
+    if not REPORT_RUN1.exists():
+        pytest.skip("尚无归档报告")
+    report = json.loads(REPORT_RUN1.read_text(encoding="utf-8"))
+    money = report.get("money") or {}
+    if "comparable" not in money:
+        pytest.skip("归档报告为旧格式（无 comparable 段）")
+    assert money["comparable"]["tiered"] is False
+    assert money["money_drop_pct_tiered"] is None
