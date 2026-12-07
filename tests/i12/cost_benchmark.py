@@ -178,11 +178,22 @@ def run_config(
         merged.record(e)
     by_model: dict[str, int] = {}
     by_tier: dict[str, int] = {}
+    # ★ 同时记**按模型的 prompt/completion 拆分** —— 货币口径要的就是这个拆分。
+    #   只记总 token 的话，报告本身无法复算货币成本（只能重跑，而重跑会烧钱、会有方差）。
+    by_model_usage: dict[str, dict[str, int]] = {}
     reasoning = 0
     for e in all_entries:
         by_model[e.model] = by_model.get(e.model, 0) + e.usage.total_tokens
         by_tier[e.task_tier] = by_tier.get(e.task_tier, 0) + e.usage.total_tokens
         reasoning += e.usage.reasoning_tokens
+        agg = by_model_usage.setdefault(
+            e.model,
+            {"prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0, "total_tokens": 0},
+        )
+        agg["prompt_tokens"] += e.usage.prompt_tokens
+        agg["completion_tokens"] += e.usage.completion_tokens
+        agg["reasoning_tokens"] += e.usage.reasoning_tokens
+        agg["total_tokens"] += e.usage.total_tokens
     return {
         "config": name,
         "calls": len(work),
@@ -192,6 +203,7 @@ def run_config(
         "total_tokens": sum(e.usage.total_tokens for e in all_entries),
         "reasoning_tokens": reasoning,
         "by_model": by_model,
+        "by_model_usage": by_model_usage,
         "by_tier": by_tier,
         "_ledger": merged,
     }
@@ -379,13 +391,9 @@ def main() -> int:
         "note": "token 口径是货币成本降幅的下界估计（轻档单价通常更低）；货币口径见 money 段",
         "money": None,  # 占位：下面算出后回填
     }
-    # 账本对象不能进 JSON
-    for r in runs.values():
-        r.pop("_ledger", None)
-
-    # ★ 派生段（货币口径）**先算再落盘**，但派生段崩了**不能丢原始数据**：
-    #   实测踩过 —— 报告组装最后一步抛异常，25 分钟的原始数据一起没了。
-    #   所以：先算派生段（失败则记进报告），再写盘，最后再抛。
+    # ★ 顺序很重要：**先算货币口径，再摘账本**。
+    #   摘早了账本就没了，`_money` 会 KeyError('_ledger')（实测踩过：
+    #   报告里 money 段变成 {"error": "KeyError: '_ledger'"}）。
     try:
         report["money"] = _money(runs, pricing)
     except Exception as exc:  # noqa: BLE001 —— 派生段失败不得吞掉原始数据
@@ -394,6 +402,10 @@ def main() -> int:
             "dod2_pass_60pct_money": False,
             "note": "货币口径核算失败 —— 原始 token 账目仍然有效，但**不得**据此宣称达标",
         }
+
+    # 账本对象不能进 JSON（计算完再摘）
+    for r in runs.values():
+        r.pop("_ledger", None)
 
     out = args.out or Path(__file__).with_name("last_run.json")
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
