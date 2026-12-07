@@ -199,6 +199,45 @@ def _cost_of(entry: LedgerEntry, price: ModelPrice) -> float:
     ) / 1_000_000.0
 
 
+def currency_cost_from_splits(
+    splits: dict[str, dict[str, int]], pricing: Pricing
+) -> dict[str, object]:
+    """从**按模型的 prompt/completion 拆分**算货币成本（可从已保存的报告复算）。
+
+    **为什么要有这个入口**：`currency_cost` 需要账本对象，而账本是**运行期内存态**，
+    不进报告。所以报告里若只留"总 token"，货币数字就**只能靠重跑复现** ——
+    重跑要花钱、还有方差，结论就无法被第三方核对。
+
+    因此报告额外记录 `by_model_usage`（每模型的 prompt/completion/reasoning 拆分），
+    用本函数即可从**已保存的 JSON** 独立复算货币成本。
+
+    口径与 `_cost_of` 一致：推理 token **不计价**（它是 completion 的子集）。
+    """
+    missing = sorted(set(splits) - set(pricing.prices))
+    if missing:
+        raise UnpricedModelError(
+            f"以下模型缺单价，无法核算货币成本：{missing}\n"
+            f"  价目表：{pricing.source}@{pricing.version}"
+        )
+    total = 0.0
+    by_model: dict[str, float] = {}
+    for model, agg in splits.items():
+        price = pricing.price_for(model)
+        cost = (
+            int(agg.get("prompt_tokens", 0)) * price.prompt_per_mtok
+            + int(agg.get("completion_tokens", 0)) * price.completion_per_mtok
+        ) / 1_000_000.0
+        by_model[model] = round(cost, 6)
+        total += cost
+    return {
+        "currency": pricing.currency,
+        "total": round(total, 6),
+        "by_model": dict(sorted(by_model.items())),
+        "pricing_source": pricing.source,
+        "pricing_version": pricing.version,
+    }
+
+
 def currency_cost(ledger: CostLedger, pricing: Pricing) -> CostBreakdown:
     """按价目表算货币成本。
 
