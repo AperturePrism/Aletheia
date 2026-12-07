@@ -15,7 +15,7 @@
     "不要就地改数字 —— 价目表的版本号本身就是结论的一部分（M9 §2 可复现性清单）。"
   ],
   "currency": "CNY",
-  "source": "https://open.bigmodel.cn/pricing（GLM-5.2 / 5.3 / 5.4 / 5.3-Flash / 5.3-FlashX）｜ https://api-docs.deepseek.com/quick_start/pricing（deepseek-flash / deepseek-v4.1-flash）｜ https://platform.sensenova.cn/docs 计费页（sensenova-6.8-flash-lite）｜ https://bailian.console.aliyun.com/cn-beijing?tab=model（qwen3.8-flash）｜ https://mimo.mi.com/docs/en-US/price/pay-as-you-go（mimo-v2.6-flash）",
+  "source": "https://open.bigmodel.cn/pricing（GLM-5.2 / 5.3 / 5.4 / 5.3-Flash / 5.3-FlashX）｜ https://api-docs.deepseek.com/quick_start/pricing（deepseek-flash / deepseek-v4.1-flash）｜ https://platform.sensenova.cn/docs 计费页（sensenova-6.8-flash-lite）｜ https://bailian.console.aliyun.com/cn-beijing?tab=model（qwen3.8-flash）｜ https://mimo.mi.com/docs/en-US/price/pay-as-you-go（mimo-v2.6-flash）｜ https://platform.minimax.cn/docs/guides/pricing（minimax-m3.1-flash）",
   "version": "2026-12-07",
   "prices": {
     "glm-5.2": {
@@ -62,6 +62,11 @@
       "prompt_per_mtok": 1.0,
       "completion_per_mtok": 2.0,
       "note": "小米 MiMo 官方价：输入未命中 ¥1 / 缓存命中 ¥0.02 / 输出 ¥2（Batch 约半价，未采用）。"
+    },
+    "minimax-m3.1-flash": {
+      "prompt_per_mtok": 1.0,
+      "completion_per_mtok": 4.0,
+      "note": "MiniMax 官方价（国内平台）：输入 ¥1 / 输出 ¥4（缓存读取 ¥0.015 的国际站口径为 $0.015/$0.60）。渠道 id 为 minimax-m3.1-flash，官方 id 为 MiniMax-M3.1-Flash。"
     }
   }
 }
