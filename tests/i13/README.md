@@ -48,7 +48,7 @@ ALETHEIA_LLM_KEY=... python tests/i12/cost_benchmark.py \
 | 记录器 | ✅ 已实现并测试（`agents/tests/providers/test_recorder.py`，5 个用例） |
 | 接线 | ✅ `cost_benchmark.py --record` |
 | 首批数据 | 🟡 `trajectories_seed.jsonl` —— **本地文件，不入库**（`.gitignore`）。`--small` 规模 88 条，按档位 parse 32 / rank 32 / analysis 16 / planning 8，零失败。不入库的理由：轨迹含 prompt 原文，真实会话采集会带实验室目标，而 `docs/09` §8.3 禁止提交真实目标信息 |
-| 真实会话采集 | ⬜ **待办**：`run-session.py` 当前是确定性工具链（无 LLM 调用）；<br>需要把 `ExecutionLoop` 的 Agent 接进会话后才有真实分布 |
+| 真实会话采集 | ✅ **已打通（2026-12-08）**：`run-session.py --agent`（LLM 规划 → 确定性拓扑 → Agent 选工具 → 证据入图 → 上下文装配 → 轨迹记录）。实测 5 任务会话：4 DONE（各带证据）+ 1 SKIPPED（报告角色无工具，诚实上报） |
 | 质量口径（"质量不降"） | ⬜ **未定义**：需在 I13 内定案（参照 `DEC-2026-11-03` 的成本口径做法） |
 | 微调 | ⛔ **阻塞**：本机无 GPU |
 

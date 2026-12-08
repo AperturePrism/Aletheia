@@ -110,8 +110,12 @@ class GrpcOrchestratorPort:
             pb2.ReportTaskResultRequest(
                 session_id=session_id,
                 task_id=outcome.task_id,
-                status=getattr(pb2.TaskStatus.Value(proto_status), "__int__", None)
-                or pb2.TaskStatus.Value(proto_status),
+                # 直接用模块级枚举常量（`pb2.DONE` 等）。
+                # 此前写成 `getattr(pb2.TaskStatus.Value(x), "__int__", None) or ...`：
+                # `Value()` 返回 int，`getattr(int, "__int__")` 拿到的是**方法对象**
+                # （真值），于是把 method-wrapper 当枚举值传进 proto → TypeError。
+                # 这个 bug 只在 Agent 模式第一次真正调用 report 时暴露（2026-12-08）。
+                status=getattr(pb2, proto_status),
                 failures=[
                     pb2.FailureRecord(failure_type=f[0], detail=f[1], refiner_guidance=f[2])
                     for f in outcome.failures
@@ -128,3 +132,34 @@ def _role_enum(proto_name: str) -> int:
         return pb2.AgentRole.Value(proto_name)
     except ValueError as exc:
         raise ValueError(f"未知 Agent 角色 {proto_name!r}") from exc
+
+
+@dataclass
+class GrpcIngestPort:
+    """`IngestPort` 的 gRPC 实现（`IngestService.Execute`）。
+
+    与 `GrpcOrchestratorPort` 同样的取舍：stub 由调用方传入，本类不管连接生命周期。
+
+    **为什么不把所有参数塞进构造函数**：会话与任务归属是**每次调用**的语义
+    （一个会话里有多任务），放在 `execute()` 参数里才不会在并发时串味。
+    """
+
+    stub: Any
+
+    def execute(
+        self,
+        tool_name: str,
+        params: dict[str, str],
+        *,
+        session_id: str = "",
+        task_id: str = "",
+    ) -> Any:
+        pb2 = _pb2()
+        return self.stub.Execute(
+            pb2.ToolRequest(
+                tool_name=tool_name,
+                params=params,
+                session_id=session_id,
+                task_id=task_id,
+            )
+        )

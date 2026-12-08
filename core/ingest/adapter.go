@@ -184,6 +184,14 @@ type ParamDef struct {
 	Default      string   // 缺省值；空串 = 缺省不渲染
 	Aliases      []string // 常见别名（M1 §4.3 翻车点 3 的缓解）
 	ArgFlag      string   // "" = 位置参数（放 argv 最前）；否则 flag 形式（如 "-p"）
+	// JoinArg 为 true 时，flag 与值渲染成**同一个 argv 元素**（`-T4`），
+	// 而不是两个（`-T` `4`）。有些工具只接受连写形式 —— nmap 的 `-T`
+	// 就是：`-T T4` 直接报 "Unknown timing mode"，退出码 1。
+	JoinArg bool
+	// ValueAliases 是**取值**的别名映射（在校验 Choices 之前应用）。
+	// 与 `Aliases`（参数名别名）不同：这里解决的是"模型/人写成 T4、
+	// 而 Schema 里存的是 4"这类形式差异，避免为了兼容而在解析器里写分支。
+	ValueAliases map[string]string
 }
 
 // ParamSchema 是有序参数集合。
@@ -242,7 +250,13 @@ func (s *ParamSchema) Validate(params map[string]string) (map[string]string, err
 			return nil, argErr(alethv1.ErrorCode_INVALID_ARGUMENT,
 				"param %q provided twice (as alias)", name)
 		}
-		if err := validateValue(byName[name], v); err != nil {
+		def := byName[name]
+		if def.ValueAliases != nil {
+			if mapped, ok := def.ValueAliases[v]; ok {
+				v = mapped
+			}
+		}
+		if err := validateValue(def, v); err != nil {
 			return nil, err
 		}
 		normalized[name] = v
@@ -298,6 +312,10 @@ func (s *ParamSchema) RenderArgv(params map[string]string) ([]string, error) {
 			}
 			continue
 		}
+		if def.JoinArg {
+			argv = append(argv, def.ArgFlag+v)
+			continue
+		}
 		argv = append(argv, def.ArgFlag, v)
 	}
 	return argv, nil
@@ -329,14 +347,16 @@ func validateValue(def *ParamDef, v string) error {
 		}
 	case ParamEnum:
 		if !contains(def.Choices, v) {
+			// 错误文本必须带上允许值：Agent 的"失败重试"会把这段原文回喂给模型，
+			// 只写"not in allowed choices"时模型只能再猜一次（实测会一直猜错）。
 			return argErr(alethv1.ErrorCode_INVALID_ARGUMENT,
-				"param %q = %q not in allowed choices", def.Name, v)
+				"param %q = %q not in allowed choices %v", def.Name, v, def.Choices)
 		}
 	case ParamEnumList:
 		for _, item := range strings.Split(v, ",") {
 			if !contains(def.Choices, item) {
 				return argErr(alethv1.ErrorCode_INVALID_ARGUMENT,
-					"param %q item %q not in allowed choices", def.Name, item)
+					"param %q item %q not in allowed choices %v", def.Name, item, def.Choices)
 			}
 		}
 	case ParamPath:

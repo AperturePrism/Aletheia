@@ -56,7 +56,9 @@ class FakeIngest:
         self.boom = boom
         self.calls: list[tuple[str, dict[str, str]]] = []
 
-    def execute(self, tool_name: str, params: dict[str, str]):
+    def execute(
+        self, tool_name: str, params: dict[str, str], *, session_id: str = "", task_id: str = ""
+    ):
         self.calls.append((tool_name, params))
         if self.boom is not None:
             raise self.boom

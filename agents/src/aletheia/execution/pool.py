@@ -39,6 +39,10 @@ class AgentPool:
 
     router: Any
     ingest: IngestPort
+    #: 所属会话（透传给每个 Agent，用于证据归属）。
+    session_id: str = ""
+    #: 工具参数名（来自 `ListAdapters`），透传给每个 Agent 的提示词。
+    tool_schemas: dict[str, dict[str, Any]] = field(default_factory=dict)
     #: 显式注入的 Agent（按 proto 角色名）。未提供的角色会按需用
     #: `router` + `ingest` + `RoleSpec` 自动构造 —— 但 `enabled_roles`
     #: 之外的**不会**被静默创建。
@@ -55,7 +59,13 @@ class AgentPool:
         existing = self.agents.get(spec.proto_name)
         if existing is not None:
             return existing
-        agent = Agent(spec=spec, router=self.router, ingest=self.ingest)
+        agent = Agent(
+            spec=spec,
+            router=self.router,
+            ingest=self.ingest,
+            session_id=self.session_id,
+            tool_schemas=self.tool_schemas,
+        )
         self.agents[spec.proto_name] = agent
         return agent
 
@@ -66,10 +76,16 @@ class PlanBoundRunner:
 
     循环只传 task_id，因此这里必须能按 id 找到计划里的任务
     （角色与目标都在计划里）。找不到 → 显式错误，不猜。
+
+    `context_provider` 可选：每次执行前按 task_id 取一段上下文文本
+    （真实实现是 `ApertureService.Assemble` —— 05 §7.1 第 1 步）。
+    没有它时 Agent 只能看到任务标题/目标，依赖任务会因"没有观测"
+    而诚实地拒绝执行（SKIPPED），整条链就推不动。
     """
 
     plan: PlanDraft
     pool: AgentPool
+    context_provider: Any = None
     _by_id: dict[str, DraftTask] = field(default_factory=dict, init=False)
 
     def __post_init__(self) -> None:
@@ -79,4 +95,11 @@ class PlanBoundRunner:
         task = self._by_id.get(task_id)
         if task is None:
             raise KeyError(f"计划中没有任务 {task_id!r}（计划含 {sorted(self._by_id)}）")
+        if self.context_provider is not None:
+            ctx = self.context_provider(task_id)
+            if ctx:
+                # 不改原计划：只在本次执行上附加上下文（计划本身可审计、不变）。
+                from dataclasses import replace
+
+                task = replace(task, context=ctx)
         return self.pool._agent_for(task.role).run(task)

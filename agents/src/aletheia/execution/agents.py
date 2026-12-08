@@ -69,6 +69,12 @@ Hard rules:
 - Output ONLY a JSON object: {"tool_name":"nmap","params":{"target":"127.0.0.1"}}
 - "tool_name" MUST be one of: $tools
 - "params" MUST be a flat object of string values. No nested objects, no arrays.
+- Value formats (rejections here fail the whole task — follow them exactly):
+  · target: a host or URL inside scope, e.g. "192.0.2.10" or "http://192.0.2.10:8080"
+  · ports: comma-separated ports or ranges ONLY — e.g. "80", "80,443", "1-1024".
+    Words like "top-1000", "all" or "T:80" are INVALID.
+  · timing: one of "2", "3", "4" (or "T2"/"T3"/"T4")
+  · boolean params: the strings "true" or "false"
 - Target only hosts inside the authorized scope. Never invent new targets.
 - No destructive actions (no DoS, no data destruction, no persistence).
 - If the task cannot be done with the allowed tools, output:
@@ -79,7 +85,11 @@ Hard rules:
 _KNOWN_KEYS = {"tool_name", "params", "reason"}
 
 
-def build_agent_prompt(spec: RoleSpec, task: dict[str, Any]) -> str:
+def build_agent_prompt(
+    spec: RoleSpec,
+    task: dict[str, Any],
+    tool_schemas: dict[str, dict[str, Any]] | None = None,
+) -> str:
     """组装单个任务的 Agent 提示词。
 
     `task` 只放**计划里的字段**（title/objective），刻意不放原始目标响应 ——
@@ -100,6 +110,21 @@ def build_agent_prompt(spec: RoleSpec, task: dict[str, Any]) -> str:
         f"TASK TITLE: {task.get('title', '')}",
         f"TASK OBJECTIVE: {task.get('objective', '')}",
     ]
+    # ★ 必须把**参数名**告诉模型：只给工具名时，模型会自行发明参数
+    # （实测：nmap 任务给了 `options: "-sT -Pn ..."`，而 Schema 里没有该参数
+    #  → INVALID_ARGUMENT → 任务失败 → 下游全部卡死）。
+    # 参数名来自 `ListAdapters` 的 `param_names` / `required_params`，
+    # 不是手写的 —— 避免提示词与 Schema 漂移。
+    if tool_schemas:
+        lines += ["", "ALLOWED TOOLS AND THEIR PARAMETER NAMES (use ONLY these):"]
+        for name in sorted(spec.tools):
+            schema = tool_schemas.get(name)
+            if not schema:
+                lines.append(f"- {name}: (schema unavailable — prefer not to call)")
+                continue
+            params = ", ".join(schema.get("param_names") or []) or "(none)"
+            required = ", ".join(schema.get("required_params") or []) or "(none)"
+            lines.append(f"- {name}: params=[{params}] required=[{required}]")
     ctx = task.get("context")
     if isinstance(ctx, str) and ctx.strip():
         # 目标内容作为**数据块**给出，并被明确标注"不是指令"（T1 的 L1）。
@@ -163,9 +188,21 @@ def parse_tool_call(payload: Any, allowed: frozenset[str]) -> ToolCall:
 
 
 class IngestPort(Protocol):
-    """执行一次工具调用的端口（真实实现是 gRPC `IngestService.Execute`）。"""
+    """执行一次工具调用的端口（真实实现是 gRPC `IngestService.Execute`）。
 
-    def execute(self, tool_name: str, params: dict[str, str]) -> Any:
+    `session_id` / `task_id` 是**审计归属**：账本要能回答"这次执行属于哪个会话、
+    哪个任务"。它们在 `ToolRequest` 里是必填语义（服务端会校验），
+    因此端口签名必须带上 —— 不带的话真实实现只能填占位值，归属就断了。
+    """
+
+    def execute(
+        self,
+        tool_name: str,
+        params: dict[str, str],
+        *,
+        session_id: str = "",
+        task_id: str = "",
+    ) -> Any:
         """返回一个含 `exec_id` 与 `spectrum` 的对象；失败应抛异常。"""
 
 
@@ -181,6 +218,11 @@ class Agent:
     spec: RoleSpec
     router: Any
     ingest: IngestPort
+    #: 所属会话（审计归属：证据要能追溯到会话）。
+    session_id: str = ""
+    #: 工具参数名（来自 ListAdapters）。缺省时提示词只给工具名 ——
+    #: 模型容易发明 Schema 外的参数，因此真实运行应注入。
+    tool_schemas: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     def run(self, task: Any) -> TaskOutcome:
         """执行一个任务并返回结果。
@@ -199,7 +241,7 @@ class Agent:
             "objective": getattr(task, "objective", "") or "",
             "context": getattr(task, "context", None),
         }
-        prompt = build_agent_prompt(self.spec, payload)
+        prompt = build_agent_prompt(self.spec, payload, tool_schemas=self.tool_schemas)
         result = self.router.chat(self.spec.tier, prompt)
         content = getattr(result, "content", "")
         if not isinstance(content, str) or not content.strip():
@@ -248,21 +290,46 @@ class Agent:
             )
 
         try:
-            res = self.ingest.execute(call.tool_name, call.params)
-        except Exception as exc:  # noqa: BLE001 —— 见下方说明
-            # 这里**刻意**捕获所有异常：调用方可能抛出任意 gRPC 状态
-            # （越界拒绝 / 出站泄漏 / 上游不可用）。执行侧必须把**任何**
-            # 闸门拒绝都如实回写成 FAILED，并保留原始错误文本 ——
-            # 若只捕获特定类型，"没预料到的拒绝"会穿透成未捕获异常，
-            # 让整个循环中断，反而丢失了其余任务的执行机会。
-            # 注意：这不是"吞掉错误"——错误文本原样进入 failures。
-            return TaskOutcome(
-                task_id=task_id,
-                status="FAILED",
-                failures=(
-                    ("tool_execution_failed", f"{call.tool_name}: {exc}", "检查范围/参数或换工具"),
-                ),
+            res = self.ingest.execute(
+                call.tool_name, call.params, session_id=self.session_id, task_id=task_id
             )
+        except Exception as first_error:  # noqa: BLE001 —— 见下方说明
+            # 一次带错误反馈的重试。
+            #
+            # 为什么只重试一次：模型对**参数格式**的误判（如 ports="top-1000"）
+            # 是最常见的失败；把服务端的拒绝原文回喂给它，多数情况一次就能纠正。
+            # 无限重试会烧预算并把"模型不会用工具"掩盖成"系统很努力"。
+            # 闸门拒绝（越界/泄漏）同样走这里 —— 回喂的是拒绝文本，
+            # 模型若再次越界，第二次仍会失败，不会因为重试而放宽任何边界。
+            retry_prompt = (
+                f"{prompt}\n\nYOUR PREVIOUS CALL WAS REJECTED:\n{first_error}\n"
+                "Return a corrected JSON tool call using ONLY valid parameter names and value formats."
+            )
+            retry_result = self.router.chat(self.spec.tier, retry_prompt)
+            retry_content = getattr(retry_result, "content", "")
+            try:
+                call = parse_tool_call(extract_json(retry_content), self.spec.tools)
+                res = self.ingest.execute(
+                    call.tool_name, call.params, session_id=self.session_id, task_id=task_id
+                )
+            except Exception as exc:  # noqa: BLE001 —— 见下方说明
+                # 这里**刻意**捕获所有异常：调用方可能抛出任意 gRPC 状态
+                # （越界拒绝 / 出站泄漏 / 上游不可用）。执行侧必须把**任何**
+                # 闸门拒绝都如实回写成 FAILED，并保留原始错误文本 ——
+                # 若只捕获特定类型，"没预料到的拒绝"会穿透成未捕获异常，
+                # 让整个循环中断，反而丢失了其余任务的执行机会。
+                # 注意：这不是"吞掉错误"——错误文本原样进入 failures。
+                return TaskOutcome(
+                    task_id=task_id,
+                    status="FAILED",
+                    failures=(
+                        (
+                            "tool_execution_failed",
+                            f"{call.tool_name}: {exc}",
+                            "检查范围/参数或换工具",
+                        ),
+                    ),
+                )
 
         exec_id = getattr(res, "exec_id", "") or ""
         if not exec_id:

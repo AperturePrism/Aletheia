@@ -42,8 +42,11 @@ func NewAdapter() ingest.Adapter {
 				{Name: "tech_detect", Type: ingest.ParamBoolFlag, ArgFlag: "-td",
 					Aliases: []string{"td"}},
 				{Name: "follow_redirects", Type: ingest.ParamBoolFlag, ArgFlag: "-fr"},
+				// httpx 的线程开关是 `-threads`（或 `-t`），**不是** `-c`。
+				// 2026-12-08 实测：`-c 10` 直接 "flag provided but not defined: -c"
+				// 并以退出码 2 结束 —— 而 schema 声称支持它。
 				{Name: "threads", Type: ingest.ParamEnum, Choices: []string{"10", "25", "50"},
-					ArgFlag: "-c"},
+					ArgFlag: "-threads"},
 			},
 		},
 		// -json / -silent / -no-color 是解析正确性与确定性输出的前提，

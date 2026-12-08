@@ -9,6 +9,47 @@
 
 ## [Unreleased]
 
+### I13 · 真实 LLM 会话打通 + 修掉五处只有跑起来才会暴露的缺陷（2026-12-08）
+
+**目标**：让真实会话产生微调所需的轨迹（`ExecutionLoop` 之前只在测试里被调用）。
+
+**Added**
+
+- `scripts/run-session.py --agent` —— LLM 规划 → 确定性拓扑（NextReady）→ Agent 按角色
+  白名单选工具 → 证据入图 → 装配上下文 → 记录轨迹。**零契约变更**。
+- `agents/src/aletheia/execution/grpc_port.py` · `GrpcIngestPort` —— `IngestPort` 的
+  gRPC 实现（带会话/任务归属）。
+- `ExecutionLoop.runner_factory` —— runner 需要**规划后**的草案才能按 task_id 找角色，
+  因此由循环在 plan 之后构造（`PlanBoundRunner`）。
+- `PlanBoundRunner.context_provider` + `DraftTask.context` —— 执行前按任务装配上下文
+  （`ApertureService.Assemble`，05 §7.1 第 1 步）。上下文**不修改计划**（计划可审计、不变）。
+
+**Fixed（全部由真实会话暴露）**
+
+1. **`05` §7.1 第 8 步没实现**：`IngestService.Execute` 产出光谱后**从未**调用
+   `PrismService.Ingest` —— 证据不进心智地图，下游任务装配不到任何观测。
+   修：`Deps.Prism` + 写入失败 fail-closed；`cmd/alethd` 装配注入；2 个回归测试。
+2. **`GrpcOrchestratorPort.report` 传错状态**：`getattr(int, "__int__")` 拿到方法对象当真值，
+   把 method-wrapper 当枚举传进 proto → TypeError。修：直接用模块级枚举常量。
+3. **nmap `timing` 参数不可用**：schema 渲染成 `-T T4`，nmap 直接报
+   "Unknown timing mode" 退出 1。修：`JoinArg` 连写渲染（`-T4`）+ 取值别名 `T4→4`。
+4. **httpx `threads` 参数不可用**：schema 用 `-c`，httpx 报 "flag provided but not defined" 退出 2。
+   修：改用 `-threads`。
+5. **枚举错误不告诉模型可选值**：Agent 的重试会把错误原文回喂，但错误只说
+   "not in allowed choices" → 模型一直猜错。修：错误文本带上 `Choices` 列表。
+
+**验证（本机，2026-12-08）**
+
+```
+run-session --agent（5 任务）
+  t1..t4 DONE（各带 exec_id 证据）
+  t5    SKIPPED（报告角色无工具 —— 诚实上报，不硬凑）
+EXIT=0
+```
+
+轨迹：`tests/i13/trajectories_agent.jsonl`（本地，不入库）。
+
+
 ### I13 · 第一个交付物起跑：用当前 HEAD 重跑 143h（2026-12-08）
 
 - 运行登记：`tests/stability/results/i13-143h/README.md`（起跑 `2026-12-08T00:29:33Z`，

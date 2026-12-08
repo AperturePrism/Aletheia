@@ -196,9 +196,12 @@ func TestRenderArgv(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// ★ 必须是连写的 `-T4`：nmap 对 `-T T4` 直接报 "Unknown timing mode"
+	// 并以退出码 1 结束（2026-12-08 实测：模型给的正是 T4，而旧 schema
+	// 渲染成 `-T` `T4`，导致任务失败、下游全部卡死）。
 	want := []string{
 		"nmap", "-oX", "-",
-		"192.0.2.10", "-p", "80,443", "-T", "T4",
+		"192.0.2.10", "-p", "80,443", "-T4",
 		"--script", "http-title,default", "-sV",
 	}
 	if !reflect.DeepEqual(argv, want) {
@@ -231,5 +234,33 @@ func TestParseMissingStateDefaults(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("missing state must be recorded as unknown")
+	}
+}
+
+func TestTimingAcceptsNumericAndAliasForms(t *testing.T) {
+	base := map[string]string{"target": "192.0.2.10", "ports": "80"}
+	for _, form := range []string{"4", "T4"} {
+		params := map[string]string{}
+		for k, v := range base {
+			params[k] = v
+		}
+		params["timing"] = form
+		argv, err := NewAdapter().RenderArgv(params)
+		if err != nil {
+			t.Fatalf("timing=%q 应被接受：%v", form, err)
+		}
+		found := false
+		for _, a := range argv {
+			if a == "-T4" {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("timing=%q 渲染出的 argv 里没有 -T4：%v", form, argv)
+		}
+	}
+	// 非法取值仍须拒绝（不是"什么都收"）。
+	if _, err := NewAdapter().RenderArgv(map[string]string{"target": "192.0.2.10", "timing": "T9"}); err == nil {
+		t.Fatal("timing=T9 必须被拒绝")
 	}
 }

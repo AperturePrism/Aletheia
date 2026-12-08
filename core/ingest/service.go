@@ -74,6 +74,19 @@ type Deps struct {
 	// VersionProbe 检测本机工具版本横幅（如 "Nmap version 7.94"）。
 	// nil 时用本文件的 defaultVersionProbe（执行 versionCommands 中的命令）。
 	VersionProbe func(ctx context.Context, toolName string) (string, error)
+
+	// Prism 把产出的光谱写入心智地图（05 §7.1 数据流契约第 8 步：
+	// 「L0 → PrismService.Ingest 写入地图」）。
+	//
+	// nil 时**跳过**该步（单元测试的最小装配）；生产装配（cmd/alethd）
+	// 必须提供 —— 否则证据不进图，下游 Agent 拿不到任何上下文，
+	// 表现为每个依赖任务都"没有可用的观测"。
+	Prism SpectrumIngester
+}
+
+// SpectrumIngester 是 PrismService.Ingest 的窄接口（便于测试替身）。
+type SpectrumIngester interface {
+	Ingest(ctx context.Context, sp *alethv1.EvidenceSpectrum) (*alethv1.IngestResult, error)
 }
 
 // versionCommands 是各工具的版本探测命令。
@@ -120,6 +133,12 @@ func NewService(catalog *Catalog, deps Deps, store *RawStore) *Service {
 
 // SetFoldOff 打开 fold=off 调试开关（M1 §8）。
 func (s *Service) SetFoldOff(v bool) { s.foldOff = v }
+
+// SetPrism 注入地图写入端（05 §7.1 数据流第 8 步）。
+//
+// 用 setter 而不是构造参数：Prism 的构造依赖 storage 配置，装配顺序在 ingest 之后
+// （cmd/alethd）。服务未进入监听态前不会执行任何写操作，因此这个注入窗口是安全的。
+func (s *Service) SetPrism(p SpectrumIngester) { s.deps.Prism = p }
 
 // ---- Execute（05 §2.2：范围校验 → 参数渲染 → 沙箱执行 → 解析 → 折叠）----
 
@@ -262,6 +281,16 @@ func (s *Service) Execute(ctx context.Context, req *alethv1.ToolRequest) (*aleth
 		now = time.Now
 	}
 	sp.ObservedAt = timestamppb.New(now().UTC())
+
+	// 步骤 8（05 §7.1）：写入心智地图。
+	// **失败必须 fail-closed**：光谱已经产出但没进图，下游会以为"什么都没观测到"，
+	// 那是比报错更危险的静默状态。
+	if s.deps.Prism != nil {
+		if _, err := s.deps.Prism.Ingest(ctx, sp); err != nil {
+			return nil, errCode(codes.Unavailable, alethv1.ErrorCode_UPSTREAM_UNAVAILABLE,
+				"prism ingest failed; refusing to release spectrum: %v", err)
+		}
+	}
 	return sp, nil
 }
 

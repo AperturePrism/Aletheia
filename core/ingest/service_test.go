@@ -504,3 +504,52 @@ func (a realGateway) ScanOutbound(_ context.Context, _ string, raw []byte) error
 	}
 	return nil
 }
+
+// ---- 05 §7.1 第 8 步：L0 → PrismService.Ingest ----
+
+type fakePrism struct {
+	calls []*alethv1.EvidenceSpectrum
+	err   error
+}
+
+func (f *fakePrism) Ingest(_ context.Context, sp *alethv1.EvidenceSpectrum) (*alethv1.IngestResult, error) {
+	if f.err != nil {
+		return nil, f.err
+	}
+	f.calls = append(f.calls, sp)
+	return &alethv1.IngestResult{}, nil
+}
+
+func TestExecuteIngestsIntoMindMap(t *testing.T) {
+	// 数据流契约第 8 步：光谱产出后必须写入地图，否则下游 Agent 没有任何观测可用。
+	prism := &fakePrism{}
+	svc, _, _, _ := newTestService(t, Deps{Prism: prism})
+	sp, err := svc.Execute(context.Background(), &alethv1.ToolRequest{
+		ToolName: "nmap", Params: testParams(), SessionId: "sess_1", TaskId: "task_1",
+	})
+	if err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+	if len(prism.calls) != 1 {
+		t.Fatalf("Prism.Ingest 调用 %d 次，want 1", len(prism.calls))
+	}
+	if prism.calls[0].GetSpectrumId() != sp.GetSpectrumId() {
+		t.Fatalf("写入地图的 spectrum_id 不一致：%q vs %q",
+			prism.calls[0].GetSpectrumId(), sp.GetSpectrumId())
+	}
+}
+
+func TestExecutePrismFailureFailsClosed(t *testing.T) {
+	// 光谱已产出但没进图 = 下游"什么都没观测到"，比报错更危险 → 必须失败。
+	prism := &fakePrism{err: errors.New("map write failed")}
+	svc, _, _, _ := newTestService(t, Deps{Prism: prism})
+	_, err := svc.Execute(context.Background(), &alethv1.ToolRequest{
+		ToolName: "nmap", Params: testParams(), SessionId: "sess_1", TaskId: "task_1",
+	})
+	if err == nil {
+		t.Fatal("Prism 写入失败时 Execute 必须失败（fail-closed）")
+	}
+	if !strings.Contains(err.Error(), "prism ingest failed") {
+		t.Fatalf("错误信息应指明 prism 写入失败：%v", err)
+	}
+}

@@ -77,6 +77,10 @@ class DraftTask:
     role: str  # proto 枚举名，如 "RECON"
     depends_on: tuple[str, ...] = ()
     budget_tokens: int = 1024
+    #: 执行期上下文（由 L2 装配、`PlanBoundRunner.context_provider` 注入）。
+    #: **不属于计划**：计划本身仍然是 LLM 产出的那五个字段，可审计、不变；
+    #: 这里只是把"这一轮该看什么"附着到本次执行上（05 §7.1 第 1 步）。
+    context: str = ""
 
 
 @dataclass(frozen=True)

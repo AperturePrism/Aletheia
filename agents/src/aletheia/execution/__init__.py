@@ -45,6 +45,7 @@ from aletheia.execution.agents import (
     build_agent_prompt,
     parse_tool_call,
 )
+from aletheia.execution.grpc_port import GrpcIngestPort, GrpcOrchestratorPort
 from aletheia.execution.loop import (
     DEFAULT_SLOTS,
     MAX_ROUNDS,
@@ -90,6 +91,8 @@ __all__ = [
     "DraftTask",
     "ExecutionError",
     "ExecutionLoop",
+    "GrpcIngestPort",
+    "GrpcOrchestratorPort",
     "IngestPort",
     "MissingAgentError",
     "OrchestratorPort",

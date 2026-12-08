@@ -345,6 +345,11 @@ func runDaemon(cmd *cobra.Command, _ []string) error {
 	}
 	defer func() { _ = graphStore.Close() }()
 	registry.Prism = prism.NewServer(graphStore)
+	// 05 §7.1 第 8 步：L0 产出光谱后必须写入地图。装配顺序决定了它只能在这里注入
+	// （Prism 依赖 storage 配置，而 ingest 先于它构造）。
+	if ingestSvc, ok := registry.Ingest.(*ingest.Service); ok {
+		ingestSvc.SetPrism(registry.Prism)
+	}
 	logger.Info("prism (mind map) wired", zap.String("map_file", cfg.Storage.MapFile))
 
 	// I5（04 §4）：M3 光圈控制 ★核心创新 —— 记忆在图里，上下文只是焦点的投影。

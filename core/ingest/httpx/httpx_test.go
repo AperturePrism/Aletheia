@@ -185,3 +185,24 @@ func TestUnknownParam(t *testing.T) {
 		t.Fatal("unknown param must be rejected explicitly (M1 §4.3 翻车点 3)")
 	}
 }
+
+func TestThreadsUsesRealFlag(t *testing.T) {
+	// httpx 的线程开关是 -threads；`-c` 会让 httpx 以 "flag provided but not
+	// defined: -c" 退出 2（2026-12-08 实测）。这条锁住 flag 名不被改回去。
+	argv, err := NewAdapter().RenderArgv(map[string]string{
+		"target": "192.0.2.10", "threads": "10",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	joined := ""
+	for _, a := range argv {
+		joined += a + " "
+	}
+	if !strings.Contains(joined, "-threads 10") {
+		t.Fatalf("threads 必须渲染为 -threads 10，实际：%v", argv)
+	}
+	if strings.Contains(joined, "-c ") {
+		t.Fatalf("不得使用 -c（httpx 不支持）：%v", argv)
+	}
+}

@@ -41,6 +41,7 @@ CLI/WebUI 走同一套校验，不得有特权路径）。这条同样适用于 
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -134,7 +135,12 @@ class ExecutionLoop:
 
     planner: PlannerLLM
     orchestrator: OrchestratorPort
-    runner: AgentRunner
+    #: 静态 runner（不依赖计划的实现，测试常用）。
+    runner: AgentRunner | None = None
+    #: 依赖计划的 runner 工厂：`propose()` 之后用草案构造 runner。
+    #: 真实场景用它（`PlanBoundRunner` 必须拿到草案才能按 task_id 找角色）。
+    #: 两者都提供时 **factory 优先**。
+    runner_factory: Callable[[PlanDraft], AgentRunner] | None = None
     slots: int = DEFAULT_SLOTS
     max_rounds: int = MAX_ROUNDS
     #: 可选：每轮回调（用于进度显示与测试观察）。
@@ -165,6 +171,11 @@ class ExecutionLoop:
         graph_id = self.orchestrator.plan(session_id, draft, session_budget)
         if not graph_id:
             raise ExecutionError("Orchestrator 未返回 graph_id，无法继续派发")
+
+        # runner 的解析放在 plan 之后：真实实现需要草案才能按 task_id 找角色。
+        runner = self.runner_factory(draft) if self.runner_factory is not None else self.runner
+        if runner is None:
+            raise ExecutionError("ExecutionLoop 需要 runner 或 runner_factory 之一")
 
         report = RunReport(session_id=session_id, graph_id=graph_id)
         planned = {t.task_id for t in draft.tasks}
@@ -198,7 +209,7 @@ class ExecutionLoop:
                         f"Orchestrator 返回了计划外的任务 {task_id!r}"
                         f"（计划中只有 {sorted(planned)}）"
                     )
-                outcome = self.runner.run(task_id)
+                outcome = runner.run(task_id)
                 if outcome.task_id != task_id:
                     raise ExecutionError(
                         f"Agent 回写的 task_id 与派发不符：派出 {task_id!r}，"

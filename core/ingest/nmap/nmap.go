@@ -51,7 +51,11 @@ func NewAdapter() ingest.Adapter {
 				{Name: "target", Type: ingest.ParamTarget, Required: true, ScopeChecked: true,
 					Aliases: []string{"host", "hosts"}},
 				{Name: "ports", Type: ingest.ParamPortRange, ArgFlag: "-p"},
-				{Name: "timing", Type: ingest.ParamEnum, Choices: []string{"T2", "T3", "T4"}, ArgFlag: "-T"},
+				// nmap 只接受连写的 `-T4`（`-T T4` 直接报 Unknown timing mode）。
+				// 取值用数字，并把常见的 "T4" 写法映射过来 —— 模型与人都更爱写 T4。
+				{Name: "timing", Type: ingest.ParamEnum, Choices: []string{"2", "3", "4"},
+					ValueAliases: map[string]string{"T2": "2", "T3": "3", "T4": "4"},
+					ArgFlag:      "-T", JoinArg: true},
 				{Name: "scripts", Type: ingest.ParamEnumList, Choices: safeScripts, ArgFlag: "--script"},
 				{Name: "service_detection", Type: ingest.ParamBoolFlag, ArgFlag: "-sV",
 					Aliases: []string{"sV"}},
