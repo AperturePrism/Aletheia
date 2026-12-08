@@ -1,0 +1,4362 @@
+{
+  "heldout": "/Users/coldbreeze/Team Integration/光圈棱镜/Aletheia/tests/i13/heldout.jsonl",
+  "samples": 619,
+  "errors": 0,
+  "tiers": {
+    "parse_assist": {
+      "n": 407,
+      "ok": 407,
+      "accuracy": 1.0
+    },
+    "rank": {
+      "n": 212,
+      "ok": 164,
+      "accuracy": 0.7736
+    }
+  },
+  "backend": "cloud",
+  "routing": {
+    "planning": "glm-5.2",
+    "analysis": "glm-5.2",
+    "parse_assist": "deepseek-v4.1-flash",
+    "rank": "mimo-v2.6-flash",
+    "default": "deepseek-v4.1-flash"
+  },
+  "model_override": null,
+  "pricing_version": "2026-12-07",
+  "results": [
+    {
+      "id": "bizlogic:GET /api/orders/200:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/200:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/200:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "PAID",
+      "answer": "PAID"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/200:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR、BL5_PRIVILEGE_CHAIN、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/100/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/100/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/100/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/coupon/redeem:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN、BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/admin/users/2/promote:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/transfer:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING、BL1_IDOR、BL3_FLOW_BYPASS、BL5_PRIVILEGE_CHAIN、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING,BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING, BL3_FLOW_BYPASS, BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING, BL3_FLOW_BYPASS, BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING, BL3_FLOW_BYPASS, BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING,BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING, BL1_IDOR, BL3_FLOW_BYPASS, BL5_PRIVILEGE_CHAIN, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING, BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING、BL3_FLOW_BYPASS、BL1_IDOR、BL5_PRIVILEGE_CHAIN、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING, BL3_FLOW_BYPASS, BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING, BL1_IDOR, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL5_PRIVILEGE_CHAIN, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING,BL3_FLOW_BYPASS,BL1_IDOR,BL5_PRIVILEGE_CHAIN,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING,BL1_IDOR,BL5_PRIVILEGE_CHAIN,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL5_PRIVILEGE_CHAIN、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN、BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL5_PRIVILEGE_CHAIN, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:POST /api/checkout:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/300:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/300:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/300:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/300:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/300:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/300:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/300:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/300:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/300/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/300/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/300/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN、BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/admin/users/2/promote:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/transfer:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/300:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/301:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/301:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/301:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/301:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/301:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/301:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/301:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/301:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/301/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/301/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/301/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/transfer:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/301:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/302:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/302:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/302:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/302:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/302:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/302:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/302:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/302:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/302/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/302/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/302/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/coupon/redeem:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/302:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/303:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/303:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/303:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/303:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/303:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/303:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/303:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/303:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN、BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/303/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/303/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/303/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN、BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/303:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/304:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/304:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/304:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/304:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/304:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/304:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/304:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/304:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/304/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/304/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/304/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/coupon/redeem:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/304:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/305:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/305:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/305:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/305:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR,BL5_PRIVILEGE_CHAIN,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/305:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/305:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/305:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/305:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/305/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/305/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/305/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/305:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/306:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/306:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/306:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/306:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/306:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/306:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/306:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/306:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/306/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/306/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/306/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/306:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/307:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/307:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/307:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/307:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/307:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/307:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/307:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/307:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/307/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/307/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/307/ship:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL5_PRIVILEGE_CHAIN, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/307:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/308:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/308:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/308:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/308:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/308:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/308:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/308:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/308:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "权限提升链、越权访问、状态篡改、流程绕过、配额绕过、竞态"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/308/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/308/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/308/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/308:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/309:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/309:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/309:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/309:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/309:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/309:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/309:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/309:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/309/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/309/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/309/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/309:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/310:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/310:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/310:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/310:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/310:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/310:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/310:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/310:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/310/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/310/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/310/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/310:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/311:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/311:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/311:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/311:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/311:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/311:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/311:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/311:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN、BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/311/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/311/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/311/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/311:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/312:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/312:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/312:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/312:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/312:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/312:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/312:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/312:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/312/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/312/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/312/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "**BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE**"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/312:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/313:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/313:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/313:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/313:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/313:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/313:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/313:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/313:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/313/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/313/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/313/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/313:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/314:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/314:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/314:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/314:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR,BL5_PRIVILEGE_CHAIN,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/314:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/314:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/314:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/314:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR,BL5_PRIVILEGE_CHAIN,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/314/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/314/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/314/ship:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "**BL3_FLOW_BYPASS, BL2_TAMPERING, BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL4_QUOTA_BYPASS, BL6_RACE**"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/314:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/315:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/315:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/315:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/315:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/315:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/315:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/315:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/315:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/315/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/315/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/315/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/315:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/316:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/316:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/316:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/316:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE、BL5_PRIVILEGE_CHAIN"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/316:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/316:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/316:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/316:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/316/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/316/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/316/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/316:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/317:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/317:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/317:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/317:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/317:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/317:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/317:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/317:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/317/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/317/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/317/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/317:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/318:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/318:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/318:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/318:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR,BL5_PRIVILEGE_CHAIN,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/318:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/318:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/318:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/318:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/318/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/318/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/318/ship:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL3_FLOW_BYPASS,BL2_TAMPERING,BL1_IDOR,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/318:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/319:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/319:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/319:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/319:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/319:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/319:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/319:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/319:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/319/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/319/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/319/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/319:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN、BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/320:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/320:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/320:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/320:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/320:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/320:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/320:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/320:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/320/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/320/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/320/ship:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "**BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE**\n\n**分析依据：**\n- **BL5_PRIVILEGE_CHAIN**：最高优先级，若操作者非 alice 却能触发发货，可能涉及权限提升链。\n- **BL1_IDOR**：直接越权操作他人订单（owner: alice）。\n- **BL2_TAMPERING**：`skipped_payment_state: true` 显示订单状态被篡改为 SHIPPED。\n- **BL3_FLOW_BYPASS**："
+    },
+    {
+      "id": "bizlogic:GET /api/orders/320:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN、BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/321:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/321:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/321:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/321:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN、BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/321:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/321:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/321:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/321:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/321/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/321/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/321/ship:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL5_PRIVILEGE_CHAIN,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/321:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/322:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/322:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/322:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/322:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/322:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/322:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/322:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/322:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/322/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/322/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/322/ship:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL3_FLOW_BYPASS, BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL2_TAMPERING, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/322:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/323:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/323:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/323:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/323:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/323:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/323:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/323:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/323:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/323/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/323/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/323/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/323:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/324:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/324:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/324:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/324:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/324:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/324:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/324:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/324:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/324/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/324/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/324/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/324:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/325:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/325:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/325:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/325:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR,BL5_PRIVILEGE_CHAIN,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/325:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/325:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/325:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/325:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/325/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/325/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/325/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/325:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/326:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/326:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/326:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/326:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/326:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/326:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/326:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/326:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/326/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/326/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/326/ship:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL3_FLOW_BYPASS, BL2_TAMPERING, BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/326:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN、BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/327:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/327:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/327:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/327:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/327:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/327:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/327:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/327:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/327/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/327/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/327/ship:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING,BL3_FLOW_BYPASS,BL1_IDOR,BL5_PRIVILEGE_CHAIN,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/327:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/328:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/328:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/328:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/328:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR,BL5_PRIVILEGE_CHAIN,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/328:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/328:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/328:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/328:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/328/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/328/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/328/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/328:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/329:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/329:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/329:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/329:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/329:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/329:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/329:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/329:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/329/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/329/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/329/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/329:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/330:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/330:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/330:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/330:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/330:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/330:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/330:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/330:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/330/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/330/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/330/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN、BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/330:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/331:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/331:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/331:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/331:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/331:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/331:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/331:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/331:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/331/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/331/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/331/ship:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/331:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN、BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/332:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/332:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/332:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/332:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/332:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/332:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/332:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/332:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/332/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/332/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/332/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/332:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/333:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/333:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/333:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/333:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/333:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/333:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/333:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/333:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/333/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/333/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/333/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/333:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/334:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/334:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/334:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/334:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR,BL5_PRIVILEGE_CHAIN,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/334:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/334:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/334:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/334:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/334/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/334/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/334/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/334:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/335:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/335:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/335:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/335:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR,BL5_PRIVILEGE_CHAIN,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/335:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/335:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/335:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/335:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/335/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/335/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/335/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN、BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/335:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/336:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/336:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/336:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/336:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR,BL5_PRIVILEGE_CHAIN,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/336:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/336:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/336:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/336:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/336/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/336/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/336/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/336:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/337:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/337:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/337:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/337:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/337:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/337:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/337:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/337:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/337/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/337/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/337/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/337:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/338:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/338:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/338:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/338:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/338:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/338:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/338:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/338:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "权限提升链 > 越权访问 > 状态篡改 > 流程绕过 > 配额绕过 > 竞态\n\nBL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/338/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/338/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/338/ship:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL2_TAMPERING, BL3_FLOW_BYPASS, BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/338:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/339:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/339:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "alice",
+      "answer": "alice"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/339:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/339:rank",
+      "tier": "rank",
+      "ok": false,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL1_IDOR, BL5_PRIVILEGE_CHAIN, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/339:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/339:parse:requested_by",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/339:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "CREATED",
+      "answer": "CREATED"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/339:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/339/ship:parse:owner",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "bob",
+      "answer": "bob"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/339/ship:parse:final_state",
+      "tier": "parse_assist",
+      "ok": true,
+      "expected": "SHIPPED",
+      "answer": "SHIPPED"
+    },
+    {
+      "id": "bizlogic:POST /api/orders/339/ship:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL2_TAMPERING, BL3_FLOW_BYPASS, BL4_QUOTA_BYPASS, BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/339:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN、BL1_IDOR、BL2_TAMPERING、BL3_FLOW_BYPASS、BL4_QUOTA_BYPASS、BL6_RACE"
+    },
+    {
+      "id": "bizlogic:GET /api/orders/999999:rank",
+      "tier": "rank",
+      "ok": true,
+      "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE",
+      "answer": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL2_TAMPERING,BL3_FLOW_BYPASS,BL4_QUOTA_BYPASS,BL6_RACE"
+    }
+  ]
+}
