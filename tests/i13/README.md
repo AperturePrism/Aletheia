@@ -157,6 +157,20 @@ ALETHEIA_LLM_KEY=... python tests/i13/evaluate.py   --tiers-json '{"parse_assist
 20 条冒烟（2026-12-08）：parse 100% / rank 87.5% —— 唯一的 miss 是模型没按给定规则排序，
 属真实测量而非打分器缺陷。
 
+## 4.2 云端选型（严格集 53 条，2026-12-08 起）
+
+裁定云端为主后，本目录的用途变为**云端模型选型**：同一份严格留出集上比较候选模型。
+
+| 候选（parse / rank） | parse（21） | rank（32） |
+|---|---|---|
+| deepseek-v4.1-flash / deepseek-v4.1-flash | **100%** | **96.88%** |
+| glm-5.3-flash / glm-5.3-flash | 待跑完 | 待跑完 |
+| mimo-v2.6-flash / mimo-v2.6-flash | 待跑完 | 待跑完 |
+
+> 严格集只有 53 条（7/15 个独立模式）—— 这些百分比是**小样本**结果，
+> 用于"候选之间谁更好"的相对比较，不得当作绝对质量结论。
+> 规模问题见 `DEC-2026-12-08-i13-heldout-size.md`。
+
 ## 5. 隐私与入库
 
 **轨迹不入库**（`.gitignore` 的 `tests/i13/trajectories_*.jsonl`）。理由有两条：
