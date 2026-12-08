@@ -31,6 +31,17 @@ ALETHEIA_LLM_KEY=... python tests/i13/evaluate.py \
 ```
 
 **成本提醒**：全量 619 个样本 = 619 次调用。先用 `--limit 20` 验证接线。
+
+# 本地后端（路径 B：不训练、零样本）
+
+```bash
+uv venv /tmp/i13-mlx && VIRTUAL_ENV=/tmp/i13-mlx uv pip install mlx-lm
+/tmp/i13-mlx/bin/python tests/i13/evaluate.py --backend mlx \
+    --mlx-model mlx-community/Qwen3-1.7B-4bit --out tests/i13/local_qwen3_1.7b.json
+```
+
+用途：先在**同一份留出集**上量出"本地小模型零样本"的成绩。若与云端轻档的差距
+在非劣效界值（−3pp）以内，就**不需要训练**。
 """
 
 from __future__ import annotations
@@ -97,22 +108,67 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tiers-json", default=None)
     ap.add_argument("--model-override", default=None, help="所有档位统一走该模型（微调后用）")
     ap.add_argument("--max-tokens", type=int, default=256)
+    ap.add_argument("--backend", choices=["cloud", "mlx"], default="cloud")
+    ap.add_argument(
+        "--mlx-model",
+        default="mlx-community/Qwen3-1.7B-4bit",
+        help="本地 MLX 模型（仓库名或本地路径）",
+    )
     args = ap.parse_args(argv)
 
-    base = os.environ.get("ALETHEIA_LLM_BASE")
-    key = os.environ.get("ALETHEIA_LLM_KEY")
-    if not base or not key:
-        print("需要 ALETHEIA_LLM_BASE 与 ALETHEIA_LLM_KEY", file=sys.stderr)
-        return 2
+    if args.backend == "cloud":
+        base = os.environ.get("ALETHEIA_LLM_BASE")
+        key = os.environ.get("ALETHEIA_LLM_KEY")
+        if not base or not key:
+            print("需要 ALETHEIA_LLM_BASE 与 ALETHEIA_LLM_KEY", file=sys.stderr)
+            return 2
 
-    tiers = dict(DEFAULT_TIERS)
-    if args.tiers_json:
-        tiers.update(json.loads(args.tiers_json))
-    if args.model_override:
-        tiers = dict.fromkeys(tiers, args.model_override)
+        tiers = dict(DEFAULT_TIERS)
+        if args.tiers_json:
+            tiers.update(json.loads(args.tiers_json))
+        if args.model_override:
+            tiers = dict.fromkeys(tiers, args.model_override)
 
-    provider = OpenAICompatProvider(base, key)
-    router = Router(provider=provider, tiers=tiers)
+        provider = OpenAICompatProvider(base, key)
+        router = Router(provider=provider, tiers=tiers)
+        routing_desc = tiers
+    else:
+        # 本地后端：不经过任何网络。模型只负责生成，打分仍在本地完成。
+        from mlx_lm import generate, load  # 延迟导入：cloud 模式不需要 mlx-lm
+
+        model, tokenizer = load(args.mlx_model)
+        routing_desc = {"local": args.mlx_model}
+
+        class _LocalRouter:
+            """把 (tier, prompt) 映射为本地生成。tier 被忽略 —— 只有一个模型。"""
+
+            def chat(self, tier: str, prompt: str, **_kw: object):
+                messages = [{"role": "user", "content": prompt}]
+                try:
+                    chat_prompt = tokenizer.apply_chat_template(
+                        messages,
+                        tokenize=False,
+                        add_generation_prompt=True,
+                        enable_thinking=False,
+                    )
+                except TypeError:
+                    chat_prompt = tokenizer.apply_chat_template(
+                        messages, tokenize=False, add_generation_prompt=True
+                    )
+                text = generate(
+                    model,
+                    tokenizer,
+                    prompt=chat_prompt,
+                    max_tokens=args.max_tokens,
+                    verbose=False,
+                )
+
+                class _R:
+                    content = text
+
+                return _R()
+
+        router = _LocalRouter()
 
     samples = load_samples(args.heldout, args.limit)
     if not samples:
@@ -168,7 +224,8 @@ def main(argv: list[str] | None = None) -> int:
             t: {**v, "accuracy": round(v["ok"] / v["n"], 4) if v["n"] else None}
             for t, v in by_tier.items()
         },
-        "routing": tiers,
+        "backend": args.backend,
+        "routing": routing_desc,
         "model_override": args.model_override,
         "pricing_version": pricing.version if pricing else None,
         "results": results,

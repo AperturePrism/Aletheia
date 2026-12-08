@@ -80,6 +80,17 @@ python tests/i13/build_heldout.py --labs labs --out tests/i13/heldout.jsonl
 
 **不足即失败**（退出码 3）：缺口不编造、不用合成数据补 —— 那和"没测"一样，只是更贵。
 
+### 三条路径的对比实验（2026-12-08 起）
+
+| 路径 | 模型 | 命令 |
+|---|---|---|
+| A 云端轻档 | deepseek-v4.1-flash / mimo | `--tiers-json ... --out tests/i13/baseline.json` |
+| A' 云端重档 | glm-5.3（质量上限） | `--tiers-json '{"parse_assist":"glm-5.3","rank":"glm-5.3",...}'` |
+| B 本地零样本 | Qwen3-1.7B-4bit（mlx） | `--backend mlx --mlx-model mlx-community/Qwen3-1.7B-4bit` |
+
+**判定规则**：若 B 与 A' 的差距在 **−3pp** 以内 → **不需要训练**（路径 B 直接可用）；
+若 B 明显落后而 A 达标 → 用 A，同样不需要训练；只有两者都不达标才考虑 C（微调）。
+
 ### 评测器（`evaluate.py`）
 
 ```bash
