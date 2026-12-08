@@ -82,6 +82,7 @@
 | **143h 稳定性的原始采样数据与可复算判定** | **`tests/stability/results/i12-143h/`**（判据与 `tests/stability/judge.py`） |
 | **I13「质量不降」的判定口径** | **`decisions/DEC-2026-12-08-i13-quality-basis.md`**（已裁定：A，非劣效 −3pp） |
 | **I13 留出集规模不达标（≥200 不可达）** | **`decisions/DEC-2026-12-08-i13-heldout-size.md`**（PENDING） |
+| **I13 改为云端为主（放弃本地部署/微调）** | **`decisions/DEC-2026-12-08-i13-cloud-first.md`**（已裁定） |
 | **单人开发模式的放宽范围与不放宽项** | **`decisions/DEC-2026-12-07-solo-dev-mode.md`** |
 | 攻击方法论（CTF/SRC/AWD 决策树、漏洞最小验证门槛） | `instruction.ctf.md`（参考，治理以 `08`/`09` 为准） |
 | 开发 / 逆向方法论（RE 工作流、代码质量标准） | `dev-optimized-ai-digao.md`（参考，治理以 `08`/`09` 为准） |
