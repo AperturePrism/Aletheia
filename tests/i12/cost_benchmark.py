@@ -41,6 +41,7 @@ from aletheia.providers.provider import (
     CostLedger,
     OpenAICompatProvider,
 )
+from aletheia.providers.recorder import JsonlRecorder
 
 #: 官方价目表（厂商公开标价，与渠道促销无关 —— 见该文件的 _comment）。
 DEFAULT_PRICING = (
@@ -129,6 +130,7 @@ def run_config(
     work: list[tuple[str, str]],
     mt: dict[str, int],
     tier_extras: dict[str, dict] | None = None,
+    recorder: JsonlRecorder | None = None,
 ) -> dict:
     """跑一个配置。路由语义 = tiers 映射（Router.chat 的内部实现同款：
     model_for(tier) → provider.chat）；每个档位独立 Provider+Ledger，
@@ -140,7 +142,9 @@ def run_config(
     for tier in {t for t, _ in work}:
         led = CostLedger()
         ledgers[tier] = led
-        by_tier_provider[tier] = OpenAICompatProvider(BASE, key, ledger=led, task_tier=tier)
+        by_tier_provider[tier] = OpenAICompatProvider(
+            BASE, key, ledger=led, task_tier=tier, recorder=recorder
+        )
 
     t0 = time.monotonic()
     errors = 0
@@ -323,7 +327,15 @@ def main() -> int:
         default=None,
         help="报告输出路径（默认 tests/i12/last_run.json）",
     )
+    ap.add_argument(
+        "--record",
+        type=Path,
+        default=None,
+        help="轨迹记录路径（JSONL，I13 微调数据来源）。不指定则不记录。",
+    )
     args = ap.parse_args()
+
+    recorder = JsonlRecorder(args.record) if args.record else None
     if not os.environ.get("ALETHEIA_LLM_KEY"):
         print("ALETHEIA_LLM_KEY 未设置", file=sys.stderr)
         return 2
@@ -346,13 +358,13 @@ def main() -> int:
     # rank 档 512 会被轻档模型的推理 token 耗尽（试跑实测），统一放宽到 1024
     # —— 两配置用同一 max_tokens 表，对比口径一致。
     mt = {"planning": 4096, "analysis": 2048, "parse_assist": 1024, "rank": 1024, "default": 2048}
-    r_a = run_config(f"single-{args.heavy_model}", single, work, mt)
-    r_b = run_config("tiered-router", dict(tiers), work, mt)
+    r_a = run_config(f"single-{args.heavy_model}", single, work, mt, recorder=recorder)
+    r_b = run_config("tiered-router", dict(tiers), work, mt, recorder=recorder)
     optimized = {
         **tiers,
         "rank": args.optimized_rank_model,
     }  # 实测调优：flash-lite 的 reasoning 开销抵消轻档优势
-    r_c = run_config("optimized-router", optimized, work, mt)
+    r_c = run_config("optimized-router", optimized, work, mt, recorder=recorder)
     # 配置 D：分级路由 + 机械档位关推理（probe_reasoning_control.py 实测
     # 渠道支持）—— 机械任务质量不依赖推理，关掉是纯收益。
     r_d = run_config(
@@ -361,6 +373,7 @@ def main() -> int:
         work,
         mt,
         tier_extras=dict(extras_map),
+        recorder=recorder,
     )
 
     def drop_pct(r: dict) -> float:

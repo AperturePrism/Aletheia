@@ -26,6 +26,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Protocol
 
+from aletheia.providers.recorder import make_record
+
 
 class ProviderError(Exception):
     """Provider 调用失败（fail-closed：向上传播，不降级不重试遮掩）。"""
@@ -141,6 +143,7 @@ class OpenAICompatProvider:
         ledger: CostLedger | None = None,
         task_tier: str = "default",
         timeout_s: int = 120,
+        recorder: Callable[[dict], None] | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
@@ -148,6 +151,9 @@ class OpenAICompatProvider:
         self.task_tier = task_tier
         self.timeout_s = timeout_s
         self.name = "openai-compat"
+        #: 轨迹记录器（I13）：每次成功调用后回调一条记录。
+        #: 记录器抛错时**向上传播** —— 轨迹是实验数据，静默少记会让微调集失真。
+        self.recorder = recorder
 
     def chat(
         self,
@@ -229,6 +235,18 @@ class OpenAICompatProvider:
                     # 对 Router 驱动的流量完全失效**（永远只有 default 一项）。
                     # 而 I12 的"DoD③ 按档位聚合验证"正是依赖它。
                     task_tier=task_tier or self.task_tier,
+                    usage=usage,
+                    latency_ms=latency,
+                )
+            )
+        if self.recorder is not None:
+            self.recorder(
+                make_record(
+                    model=model,
+                    tier=task_tier or self.task_tier,
+                    # 记录的是**实际发给模型的 prompt**（含 extras 之前的正文）。
+                    prompt=prompt,
+                    content=content,
                     usage=usage,
                     latency_ms=latency,
                 )
