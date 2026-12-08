@@ -161,11 +161,22 @@ ALETHEIA_LLM_KEY=... python tests/i13/evaluate.py   --tiers-json '{"parse_assist
 
 裁定云端为主后，本目录的用途变为**云端模型选型**：同一份严格留出集上比较候选模型。
 
-| 候选（parse / rank） | parse（21） | rank（32） |
-|---|---|---|
-| deepseek-v4.1-flash / deepseek-v4.1-flash | **100%** | **96.88%** |
-| glm-5.3-flash / glm-5.3-flash | 待跑完 | 待跑完 |
-| mimo-v2.6-flash / mimo-v2.6-flash | 待跑完 | 待跑完 |
+| 候选（parse / rank） | parse（21） | rank（32） | 结论 |
+|---|---|---|---|
+| **deepseek-v4.1-flash / deepseek-v4.1-flash** | **100%** | **96.88%** | ✅ **推荐**（两档同款，少一个模型依赖） |
+| mimo-v2.6-flash / mimo-v2.6-flash | 100% | 84.38% | rank 落后 12.5pp |
+| glm-5.3-flash / glm-5.3-flash | — | — | 跳过：推理开销大，机械活上过慢 |
+
+**推荐映射**（渠道配置里用 `--tiers-json` 注入，不改代码里的 `DEFAULT_TIERS`）：
+
+```json
+{"planning":"glm-5.3","analysis":"glm-5.3",
+ "parse_assist":"deepseek-v4.1-flash","rank":"deepseek-v4.1-flash",
+ "default":"deepseek-v4.1-flash"}
+```
+
+> 32 条 rank 样本下，1 条 = 3.1pp；96.88% vs 84.38% 的差距是 4 条样本。
+> 方向明确但**统计功效弱** —— 若后续扩大留出集，应重测确认。
 
 > 严格集只有 53 条（7/15 个独立模式）—— 这些百分比是**小样本**结果，
 > 用于"候选之间谁更好"的相对比较，不得当作绝对质量结论。
