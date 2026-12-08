@@ -122,7 +122,24 @@ def collect(base: str, rounds: int) -> list[dict]:
         hit("GET", "/api/state", None)
         # 未认证与不存在的订单：负样本（金标准应能区分）。
         hit("GET", f"/api/orders/{oid}", None)
+    # 覆盖面扩充（2026-12-08）：不同状态码与响应形态会产生**不同的结构模式**，
+    # 这才是留出集需要的"独立样本"——重复同一请求换 id 不算。
+    hit("GET", "/health", None)
+    hit("GET", "/", None)
+    hit("GET", "/api/state", "alice")
+    hit("GET", "/api/state", None)
     hit("GET", "/api/orders/999999", "alice")
+    hit("GET", "/api/orders/999999", None)
+    hit("GET", "/api/orders/not-a-number", "alice")
+    hit("GET", "/no-such-endpoint", "alice")
+    hit("POST", "/api/checkout", None, {"total": 1.0})  # 未认证
+    hit("POST", "/api/checkout", "alice", {})  # 缺 total
+    hit("POST", "/api/checkout", "alice", {"total": "abc"})  # 类型错误
+    hit("POST", "/api/coupon/redeem", "alice", {"code": "BAD"})
+    hit("POST", "/api/admin/users/1/promote", "alice")  # 非管理员
+    hit("POST", "/api/transfer", "alice", {"to": "bob", "amount": -5})  # 负数
+    hit("POST", "/api/transfer", "alice", {"to": "bob", "amount": 999999})
+    hit("POST", "/api/orders/999999/ship", "alice")
     return log
 
 
