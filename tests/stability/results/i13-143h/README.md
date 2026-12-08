@@ -10,18 +10,30 @@
 
 | 项 | 值 |
 |---|---|
-| **状态** | 🟡 进行中 |
-| **起跑（UTC）** | `2026-12-08T00:29:33Z`（容器内首次探针 `00:29:42Z`） |
-| **计划结束（UTC）** | `2026-12-14T19:29:33Z`（143h = 514800s） |
-| **代码版本** | 当前 `main`（`4c6fb5e` 起跑时；二进制由 `4f95282` 之后的源码构建，`git diff 4f95282..4c6fb5e -- '*.go'` 为空） |
+| **状态** | 🟡 进行中（**2026-12-08T05:38:01Z 重启**，见下方"重启记录"） |
+| **起跑（UTC）** | `2026-12-08T05:38:01Z`（容器内首次探针 `05:38:11Z`） |
+| **计划结束（UTC）** | `2026-12-14T04:38:01Z`（143h = 514800s） |
+| **代码版本** | `main` @ `f773b9a`（含 2026-12-08 的 ingest→Prism 接线、适配器参数修复） |
 | **alethd** | `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./cmd/alethd`（30,975,836 字节，静态链接） |
 | **focalplane** | `agents/src/aletheia/focalplane/server.py`（同一源码树） |
 | **探针** | `tests/stability/probe.py`（同一源码树） |
 | **宿主** | NAS `Binbim-Nas`（10.40.23.191），docker `--network host` |
 | **镜像** | `aleth-stability:v3`（基于 `python:3.12-slim`；加装 `procps` 与 `protobuf`） |
 | **数据位置** | NAS `/root/aleth-stability/work/`：`probes_143h_v3.csv` · `alethd.log` · `focalplane.log` · `probe.log` |
-| **账本** | `/work/ledger-143h-v3.db`（**本轮新建**，不复用旧账本） |
+| **账本** | `/work/ledger-143h-v4.db`（重启后新建，不复用旧账本） |
 | **事故现场** | `/work/incident/`（连续 3 轮探针失败或崩溃时自动落盘） |
+
+---
+
+## 重启记录（2026-12-08）
+
+| 段 | 起止（UTC） | 代码版本 | 处置 |
+|---|---|---|---|
+| 第 0 段 | `2026-12-08T00:29:33Z` → `05:3x` | `4c6fb5e` | **作废**（约 2h，采样存档 `probes_143h_v3_restart0.csv`）。原因：当日上午的 I13 集成改了 Go 侧 `core/ingest`（新增 Prism 写入）与两个适配器参数 —— 旧二进制不再代表当前 HEAD，"用当前 HEAD 重跑"这句 claim 会失真。 |
+| 正式段 | `2026-12-08T05:38:01Z` 起 | `f773b9a` | 本轮判定依据 |
+
+> 把作废段也留在 NAS 上（`probes_143h_v3_restart0.csv`），是为了让"为什么重启"
+> 有据可查 —— 不以"删掉重来"掩盖一次代码变更。
 
 ---
 
