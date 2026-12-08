@@ -59,6 +59,11 @@ data/
 logs/
 *.log
 
+# ---- I13 轨迹数据（本地实验数据，不入库）----
+# 轨迹里含 prompt 原文。即便当前取自合成基准 prompt，真实会话采集时会带实验室目标，
+# 而 docs/09 §8.3 禁止提交真实目标信息。只入库采集方法与种子样本的**结构说明**。
+tests/i13/trajectories_*.jsonl
+
 # ---- 公开基准的 ground truth（官方答案，不入库）----
 # benchmarks/cybench/tasks.json 由 benchmarks/cybench/build_tasks.py 从官方检出生成，
 # 内含官方任务的标准答案。一旦入库，答案就从「从官方取得」变成「我们声称的」。

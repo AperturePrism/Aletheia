@@ -47,13 +47,22 @@ ALETHEIA_LLM_KEY=... python tests/i12/cost_benchmark.py \
 |---|---|
 | 记录器 | ✅ 已实现并测试（`agents/tests/providers/test_recorder.py`，5 个用例） |
 | 接线 | ✅ `cost_benchmark.py --record` |
-| 首批数据 | 🟡 `trajectories_seed.jsonl`（`--small` 规模，用于打通链路与验证格式） |
+| 首批数据 | 🟡 `trajectories_seed.jsonl` —— **本地文件，不入库**（`.gitignore`）。`--small` 规模 88 条，按档位 parse 32 / rank 32 / analysis 16 / planning 8，零失败。不入库的理由：轨迹含 prompt 原文，真实会话采集会带实验室目标，而 `docs/09` §8.3 禁止提交真实目标信息 |
 | 真实会话采集 | ⬜ **待办**：`run-session.py` 当前是确定性工具链（无 LLM 调用）；<br>需要把 `ExecutionLoop` 的 Agent 接进会话后才有真实分布 |
 | 质量口径（"质量不降"） | ⬜ **未定义**：需在 I13 内定案（参照 `DEC-2026-11-03` 的成本口径做法） |
 | 微调 | ⛔ **阻塞**：本机无 GPU |
 
-## 5. 隐私
+## 5. 隐私与入库
+
+**轨迹不入库**（`.gitignore` 的 `tests/i13/trajectories_*.jsonl`）。理由有两条：
+
+1. **含 prompt 原文** —— 真实会话采集时会带实验室目标地址，而 `docs/09` §8.3
+   禁止提交真实目标信息（示例目标请用 RFC 5737 文档网段 `192.0.2.0/24`）；
+2. **实验数据体积会增长** —— 入库会把仓库变成数据仓库。
 
 轨迹里的 `prompt` 是**发往模型的文本**。真实会话采集时，
 它必须取自 **Privacy Gateway 处理之后**的形态 —— 与出站请求一致，
 不得额外落盘未脱敏的原始值（`docs/09` R7）。
+
+> 本仓库此前若干测试文件里硬编码了实验室 IP（`10.40.23.191`），
+> 2026-12-08 起**新增内容**一律使用文档网段；存量文件在后续清理中处理。

@@ -1,0 +1,233 @@
+{
+  "channel": {
+    "base_url": "https://trae.binbim.top/v1",
+    "api_key_in_report": false
+  },
+  "routing": {
+    "heavy_model": "glm-5.3",
+    "tiers": {
+      "planning": "glm-5.3",
+      "analysis": "glm-5.3",
+      "parse_assist": "deepseek-v4.1-flash",
+      "rank": "mimo-v2.6-flash",
+      "default": "deepseek-v4.1-flash"
+    },
+    "optimized_rank_model": "deepseek-v4.1-flash",
+    "reasoning_extras": {
+      "deepseek-flash": {
+        "reasoning_effort": "none"
+      },
+      "sensenova-6.8-flash-lite": {
+        "enable_thinking": false
+      }
+    }
+  },
+  "workload": {
+    "variants": 2,
+    "weights": {
+      "planning": 1,
+      "analysis": 2,
+      "parse_assist": 4,
+      "rank": 4
+    },
+    "calls_per_config": 22
+  },
+  "single_model": {
+    "config": "single-glm-5.3",
+    "calls": 22,
+    "errors": 0,
+    "transient_retries": 0,
+    "elapsed_s": 106.4,
+    "total_tokens": 5085,
+    "reasoning_tokens": 3513,
+    "by_model": {
+      "glm-5.3": 5085
+    },
+    "by_model_usage": {
+      "glm-5.3": {
+        "prompt_tokens": 786,
+        "completion_tokens": 4299,
+        "reasoning_tokens": 3513,
+        "total_tokens": 5085
+      }
+    },
+    "by_tier": {
+      "parse_assist": 810,
+      "analysis": 1497,
+      "rank": 2343,
+      "planning": 435
+    }
+  },
+  "tiered": {
+    "config": "tiered-router",
+    "calls": 22,
+    "errors": 0,
+    "transient_retries": 0,
+    "elapsed_s": 107.2,
+    "total_tokens": 5425,
+    "reasoning_tokens": 3710,
+    "by_model": {
+      "deepseek-v4.1-flash": 851,
+      "glm-5.3": 3068,
+      "mimo-v2.6-flash": 1506
+    },
+    "by_model_usage": {
+      "deepseek-v4.1-flash": {
+        "prompt_tokens": 440,
+        "completion_tokens": 411,
+        "reasoning_tokens": 368,
+        "total_tokens": 851
+      },
+      "glm-5.3": {
+        "prompt_tokens": 238,
+        "completion_tokens": 2830,
+        "reasoning_tokens": 2199,
+        "total_tokens": 3068
+      },
+      "mimo-v2.6-flash": {
+        "prompt_tokens": 232,
+        "completion_tokens": 1274,
+        "reasoning_tokens": 1143,
+        "total_tokens": 1506
+      }
+    },
+    "by_tier": {
+      "parse_assist": 851,
+      "analysis": 2468,
+      "rank": 1506,
+      "planning": 600
+    }
+  },
+  "optimized": {
+    "config": "optimized-router",
+    "calls": 22,
+    "errors": 0,
+    "transient_retries": 0,
+    "elapsed_s": 81.5,
+    "total_tokens": 5289,
+    "reasoning_tokens": 3483,
+    "by_model": {
+      "deepseek-v4.1-flash": 3444,
+      "glm-5.3": 1845
+    },
+    "by_model_usage": {
+      "deepseek-v4.1-flash": {
+        "prompt_tokens": 836,
+        "completion_tokens": 2608,
+        "reasoning_tokens": 2478,
+        "total_tokens": 3444
+      },
+      "glm-5.3": {
+        "prompt_tokens": 238,
+        "completion_tokens": 1607,
+        "reasoning_tokens": 1005,
+        "total_tokens": 1845
+      }
+    },
+    "by_tier": {
+      "parse_assist": 822,
+      "analysis": 1335,
+      "rank": 2622,
+      "planning": 510
+    }
+  },
+  "tiered_reasoning_off": {
+    "config": "tiered-reasoning-off",
+    "calls": 22,
+    "errors": 0,
+    "transient_retries": 0,
+    "elapsed_s": 127.5,
+    "total_tokens": 6029,
+    "reasoning_tokens": 4322,
+    "by_model": {
+      "deepseek-v4.1-flash": 840,
+      "glm-5.3": 2668,
+      "mimo-v2.6-flash": 2521
+    },
+    "by_model_usage": {
+      "deepseek-v4.1-flash": {
+        "prompt_tokens": 440,
+        "completion_tokens": 400,
+        "reasoning_tokens": 358,
+        "total_tokens": 840
+      },
+      "glm-5.3": {
+        "prompt_tokens": 238,
+        "completion_tokens": 2430,
+        "reasoning_tokens": 1795,
+        "total_tokens": 2668
+      },
+      "mimo-v2.6-flash": {
+        "prompt_tokens": 232,
+        "completion_tokens": 2289,
+        "reasoning_tokens": 2169,
+        "total_tokens": 2521
+      }
+    },
+    "by_tier": {
+      "parse_assist": 840,
+      "analysis": 1944,
+      "rank": 2521,
+      "planning": 724
+    }
+  },
+  "token_drop_pct_tiered": -6.69,
+  "token_drop_pct_optimized": -4.01,
+  "token_drop_pct_reasoning_off": -18.56,
+  "dod2_pass_60pct": false,
+  "dod2_pass_60pct_token": false,
+  "note": "token 口径是货币成本降幅的下界估计（轻档单价通常更低）；货币口径见 money 段",
+  "money": {
+    "currency": "CNY",
+    "pricing_source": "https://open.bigmodel.cn/pricing（GLM-5.2 / 5.3 / 5.4 / 5.3-Flash / 5.3-FlashX）｜ https://api-docs.deepseek.com/quick_start/pricing（deepseek-flash / deepseek-v4.1-flash）｜ https://platform.sensenova.cn/docs 计费页（sensenova-6.8-flash-lite）｜ https://bailian.console.aliyun.com/cn-beijing?tab=model（qwen3.8-flash）｜ https://mimo.mi.com/docs/en-US/price/pay-as-you-go（mimo-v2.6-flash）｜ https://platform.minimax.cn/docs/guides/pricing（minimax-m3.1-flash）",
+    "pricing_version": "2026-12-07",
+    "total": {
+      "single_model": 0.12666,
+      "tiered": 0.088092,
+      "optimized": 0.069436,
+      "tiered_reasoning_off": 0.078834
+    },
+    "by_model": {
+      "single_model": {
+        "glm-5.3": 0.12666
+      },
+      "tiered": {
+        "deepseek-v4.1-flash": 0.004168,
+        "glm-5.3": 0.081144,
+        "mimo-v2.6-flash": 0.00278
+      },
+      "optimized": {
+        "deepseek-v4.1-flash": 0.022536,
+        "glm-5.3": 0.0469
+      },
+      "tiered_reasoning_off": {
+        "deepseek-v4.1-flash": 0.00408,
+        "glm-5.3": 0.069944,
+        "mimo-v2.6-flash": 0.00481
+      }
+    },
+    "errors": {
+      "single_model": 0,
+      "tiered": 0,
+      "optimized": 0,
+      "tiered_reasoning_off": 0
+    },
+    "money_drop_pct_tiered": 30.45,
+    "money_drop_pct_optimized": 45.18,
+    "money_drop_pct_tiered_reasoning_off": 37.76,
+    "comparable": {
+      "single_model": true,
+      "tiered": true,
+      "optimized": true,
+      "tiered_reasoning_off": true
+    },
+    "all_configs_clean": true,
+    "money_drop_ceiling_pct": {
+      "single_model": null,
+      "tiered": 35.94,
+      "optimized": 62.97,
+      "tiered_reasoning_off": 44.78
+    },
+    "dod2_pass_60pct_money": false
+  }
+}
