@@ -69,7 +69,10 @@
   143h 稳定性 ✅ **已验证 PASS**（2026-11-13 回填），
   但**适用性限定在 2026-10-25 的构建** —— 其后 `core/orchestrate` 变更不在覆盖内。
 - **🟡 I13 已开工（2026-12-08）** —— I12 已按裁定收口（DoD① 选项 A / DoD② 选项 D）；
-  I13 第一个交付物 = 「用当前 HEAD 重跑 143h」。**DoD② 判据原样保留、未标达成**。
+  I13 第一个交付物 = 「用当前 HEAD 重跑 143h」（进行中，`2026-12-08T05:38Z` 起）。
+  **DoD② 判据原样保留、未标达成**。
+- **★ I13 已改为「云端为主」（2026-12-08 裁定）**：放弃本地模型训练与部署、不采购 GPU；
+  `tests/i13/local_*` 仅作决策证据、不再维护。见 `docs/decisions/DEC-2026-12-08-i13-cloud-first.md`。
 - **🎉 首个公开 beta 已发布（`v0.8.0-beta.1`，2026-12-07）**：会话入口
   `scripts/run-session.py`（Plan → NextReady → Execute → ReportTaskResult）与
   `QUICKSTART.md`；端到端已在本机 nmap + httpx 上实跑通过。
