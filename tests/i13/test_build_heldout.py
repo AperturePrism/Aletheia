@@ -121,16 +121,38 @@ def test_rank_gold_follows_declared_priority(tmp_path: Path) -> None:
     assert expected.index("BL1_IDOR") < expected.index("BL6_RACE")
 
 
-def test_dedupe_keeps_one_per_prompt() -> None:
+def test_dedupe_caps_per_pattern() -> None:
+    """同一**结构模式**的变体最多保留 max_per_pattern 条。
+
+    这不是"文本去重"：不同 id/金额的同类请求会被归一成同一模式 ——
+    否则 407 条里能塞进 5 个模式、82 份重复，准确率由重复次数决定。
+    """
     s = {
         "id": "a",
         "tier": "parse_assist",
-        "prompt": "same",
-        "expected": "x",
+        "prompt": "从以下观测中提取订单的所有者用户名，只回复用户名：\n"
+        '{"order": {"id": 1, "owner": "bob"}}',
+        "expected": "bob",
         "source": "s",
         "lab": "bizlogic",
     }
-    assert len(builder.dedupe([s, dict(s, id="b")])) == 1
+    # 同模式（键集合相同）、不同 id 的四条
+    variants = [
+        dict(s, id=f"v{i}", prompt=s["prompt"].replace('"id": 1', f'"id": {i}')) for i in range(4)
+    ]
+    assert len(builder.dedupe(variants, max_per_pattern=3)) == 3
+    assert len(builder.dedupe(variants, max_per_pattern=1)) == 1
+
+
+def test_pattern_groups_structurally_identical_samples() -> None:
+    a = {
+        "tier": "parse_assist",
+        "prompt": '从以下观测中提取订单的所有者用户名，只回复用户名：\n{"order": {"id": 1, "owner": "a"}}',
+    }
+    b = dict(
+        a, prompt=a["prompt"].replace('"id": 1', '"id": 99').replace('"owner": "a"', '"owner": "b"')
+    )
+    assert builder.pattern_of(a) == builder.pattern_of(b)
 
 
 def test_split_with_single_lab_holds_everything_out() -> None:

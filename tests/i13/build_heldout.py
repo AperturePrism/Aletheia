@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -182,14 +183,55 @@ def _match_defect(per_defect: list[dict], obs: dict) -> str | None:
     return None
 
 
-def dedupe(samples: list[dict]) -> list[dict]:
-    seen: set[str] = set()
+def pattern_of(sample: dict) -> str:
+    """样本的**结构模式**（同模式的重复样本不算独立样本）。
+
+    为什么需要它：`probe_log` 里同一个端点会被反复请求，只是 id/金额/用户名不同。
+    按 prompt 文本去重挡不住这些"变体"—— 实测 407 条 parse 只有 **5 个独立模式**
+    （2026-12-08）。用重复样本凑够 200 条，会让准确率由重复次数决定，
+    是「看起来有数据、其实样本量不足」的典型形态。
+    """
+    prompt = sample["prompt"]
+    if sample["tier"] == "parse_assist":
+        # parse 的模式 = 抽取目标 + 观测 body 的结构（键集合）
+        head = prompt.split("：", 1)[0]
+        body = prompt.split("：", 1)[1] if "：" in prompt else ""
+        try:
+            keys = sorted(_walk_keys(json.loads(body)))
+        except json.JSONDecodeError:
+            keys = ["<unparsed>"]
+        return f"parse|{head}|{keys}"
+    # rank 的模式 = 方法 + 路径模板（数字归一）+ 状态码
+    m = re.search(r"OBSERVATION: (\w+) (\S+) -> (\d+)", prompt)
+    if not m:
+        return f"rank|{prompt[:80]}"
+    method, path, code = m.group(1), re.sub(r"\d+", "N", m.group(2)), m.group(3)
+    return f"rank|{method}|{path}|{code}"
+
+
+def _walk_keys(obj: object, prefix: str = "") -> list[str]:
+    out: list[str] = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            out.append(f"{prefix}{k}")
+            out.extend(_walk_keys(v, f"{prefix}{k}."))
+    return out
+
+
+def dedupe(samples: list[dict], max_per_pattern: int = 3) -> list[dict]:
+    """按**模式**限流，而不是按文本去重。
+
+    `max_per_pattern` 默认 3：同一模式保留少量变体（防单一样本噪声），
+    但绝不让重复样本撑起样本量。
+    """
+    counts: dict[str, int] = {}
     out: list[dict] = []
     for s in samples:
-        key = f"{s['tier']}|{s['prompt']}"
-        if key in seen:
+        pat = pattern_of(s)
+        n = counts.get(pat, 0)
+        if n >= max_per_pattern:
             continue
-        seen.add(key)
+        counts[pat] = n + 1
         out.append(s)
     return out
 
@@ -212,10 +254,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--labs", type=Path, default=Path("labs"))
     ap.add_argument("--out", type=Path, default=Path("tests/i13/heldout.jsonl"))
     ap.add_argument("--min-per-tier", type=int, default=200)
+    ap.add_argument(
+        "--max-per-pattern",
+        type=int,
+        default=3,
+        help="每个结构模式最多保留几条样本（默认 3）—— 防止用变体重复凑样本量",
+    )
     args = ap.parse_args(argv)
 
     raw = build_samples(args.labs)
-    samples = dedupe(raw)
+    samples = dedupe(raw, max_per_pattern=args.max_per_pattern)
+    patterns = {
+        t: len({pattern_of(s) for s in samples if s["tier"] == t}) for t in ("parse_assist", "rank")
+    }
     train, held = split_by_lab(samples)
 
     counts: dict[str, int] = {}
@@ -242,7 +293,9 @@ def main(argv: list[str] | None = None) -> int:
             + "\n"
         )
 
-    print(f"候选样本（去重后）：{len(samples)}")
+    print(f"候选样本（按模式限流后）：{len(samples)}")
+    for tier, n in patterns.items():
+        print(f"  {tier:14s} 独立模式 {n}")
     for tier in ("parse_assist", "rank"):
         got = counts.get(tier, 0)
         mark = "OK" if got >= args.min_per_tier else "不足"
