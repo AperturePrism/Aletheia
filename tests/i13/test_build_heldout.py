@@ -159,3 +159,28 @@ def test_collector_refuses_public_targets() -> None:
     collector._assert_local("http://127.0.0.1:8080")
     collector._assert_local("http://localhost:8080")
     collector._assert_local("http://192.168.1.10:8080")
+
+
+# ---- 评测器打分口径 ----
+
+evaluator = _load("evaluate_heldout", "tests/i13/evaluate.py")
+
+
+def test_parse_scoring_is_normalized_exact() -> None:
+    s = {"tier": "parse_assist", "expected": "bob"}
+    assert evaluator.score_sample(s, "bob")
+    assert evaluator.score_sample(s, " Bob. ")
+    assert not evaluator.score_sample(s, "bobby")
+
+
+def test_rank_scoring_requires_exact_order() -> None:
+    s = {"tier": "rank", "expected": "BL5_PRIVILEGE_CHAIN,BL1_IDOR,BL6_RACE"}
+    assert evaluator.score_sample(s, "BL5_PRIVILEGE_CHAIN, BL1_IDOR, BL6_RACE")
+    # 顺序错一位即错 —— 优先级序的用途就是决定先打什么。
+    assert not evaluator.score_sample(s, "BL1_IDOR,BL5_PRIVILEGE_CHAIN,BL6_RACE")
+
+
+def test_rank_scoring_ignores_extra_prose() -> None:
+    s = {"tier": "rank", "expected": "BL1_IDOR,BL6_RACE"}
+    answer = "排序如下：BL1_IDOR 优先，其次 BL6_RACE。"
+    assert evaluator.score_sample(s, answer)

@@ -72,9 +72,24 @@ python tests/i13/build_heldout.py --labs labs --out tests/i13/heldout.jsonl
 | 档位 | 输入 | 金标准 |
 |---|---|---|
 | parse_assist | 观测的 `body_prefix` | 规则抽取的字段值（owner / status / requested_by） |
-| rank | 观测背景 + 六类缺陷候选 | 按 `M8`/`08` 的利用优先级序 |
+| rank | 观测背景 + 六类候选 + **优先级规则** | 按 prompt 里给出的规则排序 |
+
+> **更正（2026-12-08）**：`M8`/`08` **没有**定义 BL1–BL6 的利用优先级。
+> 最初把我们的排序标注成"来自文档"是错的，已改：优先级规则现在**写在 prompt 里**，
+> 金标准由"给定规则"唯一确定 —— 否则测的是"模型能否猜中我们的偏好"，不是一个可复现的指标。
 
 **不足即失败**（退出码 3）：缺口不编造、不用合成数据补 —— 那和"没测"一样，只是更贵。
+
+### 评测器（`evaluate.py`）
+
+```bash
+# 冻结基线（微调前必须跑一次并归档）
+ALETHEIA_LLM_KEY=... python tests/i13/evaluate.py   --tiers-json '{"parse_assist":"deepseek-v4.1-flash","rank":"mimo-v2.6-flash",...}'   --out tests/i13/baseline.json
+```
+
+打分：parse 归一化后精确匹配；rank 抽取 `BLx` 序列并与金标准**逐位相等**（顺序错一位即错）。
+20 条冒烟（2026-12-08）：parse 100% / rank 87.5% —— 唯一的 miss 是模型没按给定规则排序，
+属真实测量而非打分器缺陷。
 
 ## 5. 隐私与入库
 
