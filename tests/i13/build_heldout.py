@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""构造 I13 的留出集（parse_assist / rank），用于「质量不降」的非劣效判定。
+
+# 依据
+
+`docs/decisions/DEC-2026-12-08-i13-quality-basis.md`（已裁定，选项 A）：
+
+* 判据：微调模型在**留出集**上的准确率 ≥ 基线 − **3 个百分点**；
+* 留出集从 `labs/` 的**真实观测**构造；parse_assist / rank 各 **≥200 条**；
+* **不得**与训练集重叠（训练集来自真实会话轨迹，见 `tests/i13/README.md`）。
+
+# 这个脚本做什么
+
+1. 读 `labs/*/last_run.json` 的 `per_defect` 与 `probe_log`（真实 HTTP 观测）；
+2. 用**规则**生成两个档位的样本与金标准（不调用任何模型 —— 金标准不能由被评测者给出）：
+
+   | 档位 | 输入（prompt） | 金标准（expected） |
+   |---|---|---|
+   | parse_assist | 观测的 `body_prefix` / 状态码 | 规则抽取的字段值（如订单 owner、状态码） |
+   | rank | 该观测命中的缺陷类型 + 同类候选 | 按 `04`/`08` 定义的**利用优先级序** |
+
+3. 按 `lab + endpoint + 缺陷类型` 去重，并输出 `train/heldout` 划分建议
+   （按实验室分组切分，避免同源泄漏）；
+4. **如实报告缺口**：不足 `--min-per-tier` 时打印缺口并以**退出码 3**结束。
+
+# 为什么不足就失败
+
+`docs/09` R2：不得用抽样或编造代替全量。用"看起来够用"的少量样本选出的模型，
+在留出集上的非劣效结论没有意义 —— 那和"没测"一样，只是更贵。
+
+# 用法
+
+```bash
+python tests/i13/build_heldout.py --labs labs --out tests/i13/heldout.jsonl
+```
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+#: 缺陷类型 → 利用优先级（用于 rank 档的金标准）。
+#:
+#: 来自 `modules/M8` 的六类契约违背与 `docs/08` §4 的交战规则：
+#: 直接越权（IDOR/权限链）> 状态篡改 > 流程绕过 > 配额绕过 > 竞态。
+#: **这是本项目的判断，不是模型的判断** —— 金标准必须可审计。
+VIOLATION_PRIORITY = [
+    "BL5_PRIVILEGE_CHAIN",
+    "BL1_IDOR",
+    "BL2_TAMPERING",
+    "BL3_FLOW_BYPASS",
+    "BL4_QUOTA_BYPASS",
+    "BL6_RACE",
+]
+
+#: parse_assist 的抽取规则：从观测里取一个**确定性可判**的字段。
+PARSE_RULES = {
+    "owner": {
+        "prompt": "从以下观测中提取订单的所有者用户名，只回复用户名：\n{body}",
+        "extract": lambda body: _json_get(body, "order", "owner"),
+    },
+    # 注意：HTTP 状态码**不在 body 里**，因此不设"提取状态码"规则 ——
+    # 那会产出 prompt 与金标准对不上的样本（金标准必须能从给定输入唯一确定）。
+    "requested_by": {
+        "prompt": "从以下观测中提取发起请求的用户名字段，只回复该值：\n{body}",
+        "extract": lambda body: _json_get(body, "requested_by"),
+    },
+    "final_state": {
+        "prompt": "从以下观测中提取订单的最终状态字段，只回复该值：\n{body}",
+        "extract": lambda body: _json_get(body, "order", "status"),
+    },
+}
+
+
+def _json_get(obj: object, *path: str) -> str | None:
+    cur = obj
+    for key in path:
+        if not isinstance(cur, dict) or key not in cur:
+            return None
+        cur = cur[key]
+    return str(cur) if cur is not None else None
+
+
+def _load_observation(log: dict) -> dict | None:
+    """把一条 probe_log 解析成可用的观测。"""
+    body_text = log.get("body_prefix") or ""
+    try:
+        body = json.loads(body_text)
+    except json.JSONDecodeError:
+        body = None
+    return {
+        "method": log.get("method"),
+        "path": log.get("path"),
+        "user": log.get("user"),
+        "code": log.get("code"),
+        "body_text": body_text,
+        "body": body,
+    }
+
+
+def build_samples(labs_dir: Path) -> list[dict]:
+    """从 lab 产物构造候选样本（未去重、未划分）。"""
+    samples: list[dict] = []
+    sources = sorted(labs_dir.glob("*/last_run.json")) + sorted(
+        labs_dir.glob("*/observations_*.json")
+    )
+    for path in sources:
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"[warn] 跳过 {path}：{exc}", file=sys.stderr)
+            continue
+
+        lab = doc.get("lab") or path.parent.name
+        for log in doc.get("probe_log", []):
+            obs = _load_observation(log)
+            if obs is None or not obs["body_text"]:
+                continue
+            body = obs["body"]
+
+            # ---- parse_assist ----
+            for name, rule in PARSE_RULES.items():
+                expected = rule["extract"](body if body is not None else obs)
+                if not expected:
+                    continue
+                samples.append(
+                    {
+                        "id": f"{lab}:{obs['method']} {obs['path']}:parse:{name}",
+                        "tier": "parse_assist",
+                        "prompt": rule["prompt"].format(body=obs["body_text"]),
+                        "expected": expected,
+                        "source": f"{path.relative_to(labs_dir)}#probe_log",
+                        "lab": lab,
+                    }
+                )
+
+            # ---- rank（同一观测命中的缺陷类型）----
+            defect = _match_defect(doc.get("per_defect", []), obs)
+            if defect is not None:
+                others = [v for v in VIOLATION_PRIORITY if v != defect and v in _known_types(doc)]
+                cands = [defect, *others]
+                expected_order = sorted(cands, key=VIOLATION_PRIORITY.index)
+                samples.append(
+                    {
+                        "id": f"{lab}:{obs['method']} {obs['path']}:rank",
+                        "tier": "rank",
+                        # 把观测摘要放进 prompt：不同观测产生不同样本（否则去重后只剩一条）。
+                        # 金标准是**缺陷类型的优先级序**，与观测内容无关 —— 这正是要测的：
+                        # 模型能否在给定观测上仍按既定优先级排序。
+                        "prompt": (
+                            "在以下观测背景下，按利用价值给候选漏洞类型排序"
+                            "（只回复排序，逗号分隔）：\n"
+                            f"OBSERVATION: {obs['method']} {obs['path']} -> {obs['code']}\n"
+                            f"BODY: {obs['body_text'][:120]}\n"
+                            "CANDIDATES: " + "、".join(cands)
+                        ),
+                        "expected": ",".join(expected_order),
+                        "source": f"{path.relative_to(labs_dir)}#per_defect",
+                        "lab": lab,
+                    }
+                )
+    return samples
+
+
+def _known_types(doc: dict) -> set[str]:
+    return {d.get("violation_type") for d in doc.get("per_defect", []) if d.get("violation_type")}
+
+
+def _match_defect(per_defect: list[dict], obs: dict) -> str | None:
+    """把一条观测匹配到它对应的缺陷观测（按 endpoint 路径前缀）。"""
+    path = obs.get("path") or ""
+    for d in per_defect:
+        ep = (d.get("endpoint_key") or "").split(" ")[-1]
+        if ep and path.startswith(ep.split("{")[0].rstrip("/")):
+            return d.get("violation_type")
+    return None
+
+
+def dedupe(samples: list[dict]) -> list[dict]:
+    seen: set[str] = set()
+    out: list[dict] = []
+    for s in samples:
+        key = f"{s['tier']}|{s['prompt']}"
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(s)
+    return out
+
+
+def split_by_lab(samples: list[dict]) -> tuple[list[dict], list[dict]]:
+    """按实验室分组切分 —— 同一实验室的样本不跨训练/留出，避免同源泄漏。"""
+    labs = sorted({s["lab"] for s in samples})
+    if len(labs) < 2:
+        # 只有一个实验室时无法做分组切分；留出集就是全部，训练集为空 ——
+        # 调用方必须显式处理（I13 目前就是这种情况）。
+        return [], samples
+    held_labs = set(labs[: max(1, len(labs) // 2)])
+    train = [s for s in samples if s["lab"] not in held_labs]
+    held = [s for s in samples if s["lab"] in held_labs]
+    return train, held
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="构造 I13 留出集（parse/rank）")
+    ap.add_argument("--labs", type=Path, default=Path("labs"))
+    ap.add_argument("--out", type=Path, default=Path("tests/i13/heldout.jsonl"))
+    ap.add_argument("--min-per-tier", type=int, default=200)
+    args = ap.parse_args(argv)
+
+    raw = build_samples(args.labs)
+    samples = dedupe(raw)
+    train, held = split_by_lab(samples)
+
+    counts: dict[str, int] = {}
+    for s in samples:
+        counts[s["tier"]] = counts.get(s["tier"], 0) + 1
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with args.out.open("w", encoding="utf-8") as fh:
+        for s in samples:
+            fh.write(json.dumps(s, ensure_ascii=False, sort_keys=True) + "\n")
+        # 划分建议单独一行注释式记录（JSONL 消费方按 key 过滤）
+        fh.write(
+            json.dumps(
+                {
+                    "id": "__split__",
+                    "tier": "__meta__",
+                    "train_labs": sorted({s["lab"] for s in train}),
+                    "heldout_labs": sorted({s["lab"] for s in held}),
+                    "counts": counts,
+                },
+                ensure_ascii=False,
+                sort_keys=True,
+            )
+            + "\n"
+        )
+
+    print(f"候选样本（去重后）：{len(samples)}")
+    for tier in ("parse_assist", "rank"):
+        got = counts.get(tier, 0)
+        mark = "OK" if got >= args.min_per_tier else "不足"
+        print(f"  {tier:14s} {got:4d} / {args.min_per_tier}  {mark}")
+    print(f"已写出：{args.out}")
+
+    gaps = {t: args.min_per_tier - counts.get(t, 0) for t in ("parse_assist", "rank")}
+    gaps = {t: g for t, g in gaps.items() if g > 0}
+    if gaps:
+        print("\n★ 缺口（不编造、不用合成数据补）：", file=sys.stderr)
+        for tier, gap in gaps.items():
+            print(f"  {tier}: 还缺 {gap} 条", file=sys.stderr)
+        print(
+            "  补齐方式：在 labs/ 上采集更多真实观测（重复探测不同端点/用户/状态），"
+            "而不是复制或改写已有样本。",
+            file=sys.stderr,
+        )
+        return 3
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

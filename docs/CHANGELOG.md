@@ -9,6 +9,32 @@
 
 ## [Unreleased]
 
+### I13 · 留出集构造完成：parse 407 / rank 212（各 ≥200，2026-12-08）
+
+按 `DEC-2026-12-08-i13-quality-basis`（选项 A）落地质量判据的数据基础。
+
+**Added**
+
+- `tests/i13/collect_lab_observations.py` —— 对运行中的 bizlogic 靶场发参数矩阵
+  （用户 × 订单 × 端点 × 金额），记录**真实 HTTP 观测**（361 条）。
+  **拒绝非回环/私网目标** —— 它是靶场采集器，不是扫描器。
+- `tests/i13/build_heldout.py` —— 构造留出集：
+  · parse_assist：规则从观测 body 抽取 owner / status / requested_by 作为金标准；
+  · rank：按 `M8`/`08` 的利用优先级序作金标准；
+  · 去重 + 按实验室切分（单实验室时训练集为空 —— 如实反映，不硬凑）；
+  · **不足即失败（退出码 3）**，不编造、不用合成数据补。
+- `labs/bizlogic/observations_20261208.json` —— 361 条真实观测。
+- `tests/i13/heldout.jsonl` —— 619 条样本（parse 407 / rank 212）。
+- `tests/i13/test_build_heldout.py` —— 6 个用例：金标准一致性、**HTTP 状态码不得作为抽取目标**、
+  优先级序、去重、单实验室切分、采集器拒绝公网。
+
+**Fixed（构造过程中发现）**
+
+- 初版 parse 规则把"提取 HTTP 状态码"作为样本，但状态码**不在 body 里**；
+  且 `str(None)` 为真值，骗过了"空值跳过"的判空 —— 会产出 prompt 与金标准对不上的坏样本。
+  已删除该规则并补测试锁住。
+
+
 ### 裁定 · I13「质量不降」口径（选项 A：非劣效 −3pp，2026-12-08）
 
 - `docs/decisions/DEC-2026-12-08-i13-quality-basis.md` —— 项目负责人批准选项 A：

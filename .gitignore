@@ -95,3 +95,4 @@ Thumbs.db
 tmp/
 *.tmp
 aleth
+.aletheia-preview/

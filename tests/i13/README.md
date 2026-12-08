@@ -49,8 +49,32 @@ ALETHEIA_LLM_KEY=... python tests/i12/cost_benchmark.py \
 | 接线 | ✅ `cost_benchmark.py --record` |
 | 首批数据 | 🟡 `trajectories_seed.jsonl` —— **本地文件，不入库**（`.gitignore`）。`--small` 规模 88 条，按档位 parse 32 / rank 32 / analysis 16 / planning 8，零失败。不入库的理由：轨迹含 prompt 原文，真实会话采集会带实验室目标，而 `docs/09` §8.3 禁止提交真实目标信息 |
 | 真实会话采集 | ✅ **已打通（2026-12-08）**：`run-session.py --agent`（LLM 规划 → 确定性拓扑 → Agent 选工具 → 证据入图 → 上下文装配 → 轨迹记录）。实测 5 任务会话：4 DONE（各带证据）+ 1 SKIPPED（报告角色无工具，诚实上报） |
-| 质量口径（"质量不降"） | ⬜ **未定义**：需在 I13 内定案（参照 `DEC-2026-11-03` 的成本口径做法） |
+| 质量口径（"质量不降"） | ✅ **已定案**：`DEC-2026-12-08-i13-quality-basis.md`（选项 A：非劣效 −3pp） |
+| 留出集 | ✅ **已构造**（2026-12-08）：`heldout.jsonl` —— parse_assist **407** / rank **212**（要求各 ≥200）。来源：`labs/bizlogic/observations_20261208.json` 的 **361 条真实靶场观测** |
 | 微调 | ⛔ **阻塞**：本机无 GPU |
+
+## 4.1 留出集怎么来的（可复现）
+
+```bash
+# 1) 起靶场（纯 Python，仅回环）
+python labs/bizlogic/app.py &
+
+# 2) 采集真实观测（参数矩阵：用户 × 订单 × 端点 × 金额）
+python tests/i13/collect_lab_observations.py --rounds 40
+#   → labs/bizlogic/observations_<date>.json（361 条）
+
+# 3) 构造留出集（规则抽取金标准 + 按实验室切分）
+python tests/i13/build_heldout.py --labs labs --out tests/i13/heldout.jsonl
+```
+
+**金标准由规则产生，不由模型产生**（被评测者不能给自己出标准答案）：
+
+| 档位 | 输入 | 金标准 |
+|---|---|---|
+| parse_assist | 观测的 `body_prefix` | 规则抽取的字段值（owner / status / requested_by） |
+| rank | 观测背景 + 六类缺陷候选 | 按 `M8`/`08` 的利用优先级序 |
+
+**不足即失败**（退出码 3）：缺口不编造、不用合成数据补 —— 那和"没测"一样，只是更贵。
 
 ## 5. 隐私与入库
 
