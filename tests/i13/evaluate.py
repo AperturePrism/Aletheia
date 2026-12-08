@@ -70,6 +70,22 @@ HELDOUT = Path(__file__).resolve().parent / "heldout.jsonl"
 _NORMALIZE_RE = re.compile(r"[\s'\"`.,;:!?，。；：！？]+")
 
 
+def wilson_interval(ok: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson 95% 置信区间（小样本下的准确率区间）。
+
+    为什么不用 `ok/n ± 1.96*sqrt(p(1-p)/n)`：正态近似在 p 接近 0 或 1、
+    或 n 很小时会给出越界/零宽区间（例如 21/21 → ±0）。Wilson 区间在
+    这些情况下仍然有定义，是二项比例的标准做法。
+    """
+    if n <= 0:
+        return (0.0, 1.0)
+    p = ok / n
+    denom = 1 + z * z / n
+    center = (p + z * z / (2 * n)) / denom
+    margin = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / denom
+    return (max(0.0, center - margin), min(1.0, center + margin))
+
+
 def normalize_answer(text: str) -> str:
     return _NORMALIZE_RE.sub("", text).strip().lower()
 
@@ -236,7 +252,11 @@ def main(argv: list[str] | None = None) -> int:
         "samples": len(samples),
         "errors": errors,
         "tiers": {
-            t: {**v, "accuracy": round(v["ok"] / v["n"], 4) if v["n"] else None}
+            t: {
+                **v,
+                "accuracy": round(v["ok"] / v["n"], 4) if v["n"] else None,
+                "ci95": [round(x, 4) for x in wilson_interval(v["ok"], v["n"])],
+            }
             for t, v in by_tier.items()
         },
         "backend": args.backend,
@@ -248,7 +268,11 @@ def main(argv: list[str] | None = None) -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(json.dumps({t: v["accuracy"] for t, v in report["tiers"].items()}, ensure_ascii=False))
+    for t, v in report["tiers"].items():
+        lo, hi = v["ci95"]
+        print(
+            f"{t}: {v['accuracy'] * 100:.2f}% (95% CI {lo * 100:.1f}–{hi * 100:.1f}%, n={v['n']})"
+        )
     print(f"已写出：{args.out}")
     return 0 if errors == 0 else 1
 

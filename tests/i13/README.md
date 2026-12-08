@@ -116,8 +116,9 @@ python tests/i13/build_heldout.py --labs labs --out tests/i13/heldout.jsonl
 parse **7 个模式 / 21 条**，rank **15 个模式 / 32 条** —— 合计 53 条。
 **这套靶场产不出 200 个独立模式**（rank 的模式数 = 端点 × 状态码，封顶约 15）。
 
-因此规模问题升级为**判据层面的决策**：
-`docs/decisions/DEC-2026-12-08-i13-heldout-size.md`（PENDING，选项 A 降样本量 / B 扩来源 / C 换判据）。
+**已裁定（选项 A，`DEC-2026-12-08-i13-heldout-size.md`）**：
+规模门槛改为 parse **≥20 条 / ≥5 模式**、rank **≥30 条 / ≥10 模式**（当前 21/7 与 32/15 达标）；
+每个准确率**必须附 Wilson 95% 区间**，只报点估计视为无效。
 
 #### 历史结果（作废，仅留档）
 
@@ -163,8 +164,8 @@ ALETHEIA_LLM_KEY=... python tests/i13/evaluate.py   --tiers-json '{"parse_assist
 
 | 候选（parse / rank） | parse（21） | rank（32） | 结论 |
 |---|---|---|---|
-| **deepseek-v4.1-flash / deepseek-v4.1-flash** | **100%** | **96.88%** | ✅ **推荐**（两档同款，少一个模型依赖） |
-| mimo-v2.6-flash / mimo-v2.6-flash | 100% | 84.38% | rank 落后 12.5pp |
+| **deepseek-v4.1-flash / deepseek-v4.1-flash** | **100%**（CI 84.5–100） | **96.88%**（CI 84.3–99.4） | ✅ **推荐**（两档同款，少一个模型依赖） |
+| mimo-v2.6-flash / mimo-v2.6-flash | 100%（CI 84.5–100） | 84.38%（CI 68.2–93.1） | rank 落后；CI 有重叠，方向明确但功效弱 |
 | glm-5.3-flash / glm-5.3-flash | — | — | 跳过：推理开销大，机械活上过慢 |
 
 **推荐映射**（渠道配置里用 `--tiers-json` 注入，不改代码里的 `DEFAULT_TIERS`）：

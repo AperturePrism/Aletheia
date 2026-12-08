@@ -206,3 +206,23 @@ def test_rank_scoring_ignores_extra_prose() -> None:
     s = {"tier": "rank", "expected": "BL1_IDOR,BL6_RACE"}
     answer = "排序如下：BL1_IDOR 优先，其次 BL6_RACE。"
     assert evaluator.score_sample(s, answer)
+
+
+# ---- Wilson 置信区间 ----
+
+
+def test_wilson_interval_is_bounded_and_sane() -> None:
+    lo, hi = evaluator.wilson_interval(21, 21)
+    assert 0.0 <= lo <= 0.85 <= 1.0  # 21/21 的点估计是 1.0，但下界必须显著低于 1
+    assert hi == pytest.approx(1.0)
+
+    lo, hi = evaluator.wilson_interval(0, 21)
+    assert lo == 0.0
+    assert 0.1 < hi < 0.3  # 0/21 的上界不应是 0
+
+    lo, hi = evaluator.wilson_interval(10, 20)
+    assert lo < 0.5 < hi
+
+
+def test_wilson_interval_handles_empty() -> None:
+    assert evaluator.wilson_interval(0, 0) == (0.0, 1.0)

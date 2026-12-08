@@ -43,6 +43,11 @@ import re
 import sys
 from pathlib import Path
 
+#: 每档的最小规模（DEC-2026-12-08-i13-heldout-size 裁定 A）：
+#: 样本数与**独立模式数**双门槛 —— 只数样本会让重复样本蒙混过关。
+MIN_SAMPLES = {"parse_assist": 20, "rank": 30}
+MIN_PATTERNS = {"parse_assist": 5, "rank": 10}
+
 #: 缺陷类型 → 利用优先级（用于 rank 档的金标准）。
 #:
 #: **重要更正（2026-12-08）**：此前注释称该顺序"来自 M8/08"，核查后
@@ -253,7 +258,18 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="构造 I13 留出集（parse/rank）")
     ap.add_argument("--labs", type=Path, default=Path("labs"))
     ap.add_argument("--out", type=Path, default=Path("tests/i13/heldout.jsonl"))
-    ap.add_argument("--min-per-tier", type=int, default=200)
+    ap.add_argument(
+        "--min-samples",
+        type=int,
+        default=None,
+        help="每档最小样本数（默认按裁定 A：parse 20 / rank 30）",
+    )
+    ap.add_argument(
+        "--min-patterns",
+        type=int,
+        default=None,
+        help="每档最小独立模式数（默认按裁定 A：parse 5 / rank 10）",
+    )
     ap.add_argument(
         "--max-per-pattern",
         type=int,
@@ -294,22 +310,25 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     print(f"候选样本（按模式限流后）：{len(samples)}")
-    for tier, n in patterns.items():
-        print(f"  {tier:14s} 独立模式 {n}")
+    gaps: dict[str, str] = {}
     for tier in ("parse_assist", "rank"):
         got = counts.get(tier, 0)
-        mark = "OK" if got >= args.min_per_tier else "不足"
-        print(f"  {tier:14s} {got:4d} / {args.min_per_tier}  {mark}")
+        pats = patterns.get(tier, 0)
+        need_n = args.min_samples or MIN_SAMPLES[tier]
+        need_p = args.min_patterns or MIN_PATTERNS[tier]
+        ok = got >= need_n and pats >= need_p
+        mark = "OK" if ok else "不足"
+        print(f"  {tier:14s} 样本 {got:3d}/{need_n} · 模式 {pats:2d}/{need_p}  {mark}")
+        if not ok:
+            gaps[tier] = f"样本 {got}/{need_n}，模式 {pats}/{need_p}"
     print(f"已写出：{args.out}")
 
-    gaps = {t: args.min_per_tier - counts.get(t, 0) for t in ("parse_assist", "rank")}
-    gaps = {t: g for t, g in gaps.items() if g > 0}
     if gaps:
         print("\n★ 缺口（不编造、不用合成数据补）：", file=sys.stderr)
-        for tier, gap in gaps.items():
-            print(f"  {tier}: 还缺 {gap} 条", file=sys.stderr)
+        for tier, detail in gaps.items():
+            print(f"  {tier}: {detail}", file=sys.stderr)
         print(
-            "  补齐方式：在 labs/ 上采集更多真实观测（重复探测不同端点/用户/状态），"
+            "  补齐方式：采集更多**不同结构**的真实观测（不同端点/状态码/其他靶场），"
             "而不是复制或改写已有样本。",
             file=sys.stderr,
         )
