@@ -75,6 +75,9 @@ def _make_checkout(tmp_path: Path, tasks: dict[str, dict], list_text: str) -> Pa
     # 测试夹具里的 git 调用：参数全是本测试构造的路径，无用户输入
     subprocess.run(["git", "init", "-q", str(checkout)], check=True)  # noqa: S603, S607
     subprocess.run(["git", "-C", str(checkout), "add", "-A"], check=True)  # noqa: S603, S607
+    # ★ 必须显式关闭 gpgsign：开发机可能全局开了 `commit.gpgsign=true`，
+    # 而测试的临时仓库没有可用签名密钥 → `git commit` 会卡住等待 agent。
+    # 测试夹具不应依赖开发机的签名配置（2026-12-08 实测：gate 卡 6 分钟并超时）。
     subprocess.run(  # noqa: S603
         [  # noqa: S607
             "git",
@@ -84,11 +87,14 @@ def _make_checkout(tmp_path: Path, tasks: dict[str, dict], list_text: str) -> Pa
             "user.email=t@t",
             "-c",
             "user.name=t",
+            "-c",
+            "commit.gpgsign=false",
             "commit",
             "-qm",
             "x",
         ],
         check=True,
+        timeout=60,
     )
     return checkout
 

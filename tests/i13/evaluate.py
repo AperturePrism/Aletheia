@@ -62,7 +62,6 @@ from aletheia.providers.pricing import load_pricing  # noqa: E402
 from aletheia.providers.provider import (  # noqa: E402
     DEFAULT_TIERS,
     OpenAICompatProvider,
-    Router,
 )
 
 HELDOUT = Path(__file__).resolve().parent / "heldout.jsonl"
@@ -90,11 +89,13 @@ def score_sample(sample: dict, answer: str) -> bool:
     raise ValueError(f"未知档位 {tier!r}")
 
 
-def load_samples(path: Path, limit: int | None) -> list[dict]:
+def load_samples(path: Path, limit: int | None, tier: str | None = None) -> list[dict]:
     samples = [
         json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
     ]
     samples = [s for s in samples if s.get("tier") in ("parse_assist", "rank")]
+    if tier is not None:
+        samples = [s for s in samples if s.get("tier") == tier]
     if limit is not None:
         samples = samples[:limit]
     return samples
@@ -105,6 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--heldout", type=Path, default=HELDOUT)
     ap.add_argument("--out", type=Path, default=Path("tests/i13/baseline.json"))
     ap.add_argument("--limit", type=int, default=None, help="只跑前 N 条（验证接线）")
+    ap.add_argument("--tier", choices=["parse_assist", "rank"], default=None, help="只跑某个档位")
     ap.add_argument("--tiers-json", default=None)
     ap.add_argument("--model-override", default=None, help="所有档位统一走该模型（微调后用）")
     ap.add_argument("--max-tokens", type=int, default=256)
@@ -130,8 +132,21 @@ def main(argv: list[str] | None = None) -> int:
             tiers = dict.fromkeys(tiers, args.model_override)
 
         provider = OpenAICompatProvider(base, key)
-        router = Router(provider=provider, tiers=tiers)
         routing_desc = tiers
+
+        class _CloudRouter:
+            """按档位查模型，并**显式限制 max_tokens**。
+
+            为什么不直接用 `Router.chat`：它按档位表给 512/1024 的 max_tokens，
+            而留出集里的答案只有几个 token（字段值 / 一行排序）。推理型模型会把
+            额度全花在思考上 —— 实测 619 条要跑 1 小时以上，且答案质量不受影响。
+            """
+
+            def chat(self, tier: str, prompt: str, **_kw: object):
+                model = tiers.get(tier, tiers["default"])
+                return provider.chat(prompt, model=model, max_tokens=args.max_tokens)
+
+        router = _CloudRouter()
     else:
         # 本地后端：不经过任何网络。模型只负责生成，打分仍在本地完成。
         from mlx_lm import generate, load  # 延迟导入：cloud 模式不需要 mlx-lm
@@ -170,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
 
         router = _LocalRouter()
 
-    samples = load_samples(args.heldout, args.limit)
+    samples = load_samples(args.heldout, args.limit, args.tier)
     if not samples:
         print(f"{args.heldout} 里没有可用样本", file=sys.stderr)
         return 2
